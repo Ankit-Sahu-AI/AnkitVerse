@@ -1,5 +1,6 @@
 import { Github, Instagram, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile.js';
+import BrandMark from './BrandMark.jsx';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -7,11 +8,14 @@ export default function Footer() {
   return (
     <footer className="relative z-10 mt-auto border-t border-slate-900/8 bg-white/55 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/45">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-sm text-slate-600 sm:flex-row sm:px-6 lg:px-8 dark:text-slate-300">
-        <p className="text-center sm:text-left">
-          © {year}{' '}
-          <span className="font-semibold text-[#0F172A] dark:text-white">{PROFILE.brand}</span> —
-          Built by {PROFILE.name}
-        </p>
+        <div className="flex items-center gap-3 text-center sm:text-left">
+          <BrandMark size="sm" alt="AnkitVerse logo" />
+          <p>
+            © {year}{' '}
+            <span className="font-semibold text-[#0F172A] dark:text-white">{PROFILE.brand}</span> —
+            Built by {PROFILE.name}
+          </p>
+        </div>
 
         <div className="flex items-center gap-2.5">
           <a

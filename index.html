@@ -9,6 +9,28 @@
       content="AnkitVerse is the personal website of Ankit Sahu — a BCA 1st-year student from Haridwar building Python CLI tools and AI workflows from an Android phone."
     />
     <meta name="theme-color" content="#fafaf7" />
+
+    <!-- Circular brand icons & Open Graph preview -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AnkitVerse" />
+    <meta property="og:title" content="AnkitVerse — Ankit Sahu | Aspiring AI Engineer" />
+    <meta
+      property="og:description"
+      content="BCA 1st-year student from Haridwar building Python CLI tools and AI workflows straight from an Android phone."
+    />
+    <meta property="og:image" content="https://ankitverse.vercel.app/logo-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="AnkitVerse — Ankit Sahu" />
+    <meta
+      name="twitter:description"
+      content="Python CLI tools, Termux Pocket Lab & AI workflows built phone-first from Haridwar."
+    />
+    <meta name="twitter:image" content="https://ankitverse.vercel.app/logo-512.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,6 +44,8 @@
           var saved = localStorage.getItem('ankitverse-theme');
           if (saved === 'dark') {
             document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0b1120');
           }
         } catch (e) {}
       })();

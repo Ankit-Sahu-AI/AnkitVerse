@@ -4,8 +4,8 @@ const MAX_TILT_DEG = 5.5;
 const HOVER_SCALE = 1.03;
 
 /**
- * Interactive card with gentle 3D tilt, scale 1.03, and a soft indigo glow
- * following either mouse pointer or touch finger.
+ * Interactive card with gentle 3D tilt, scale 1.03, soft indigo glow, and
+ * a crisp specular top-edge sheen following either mouse pointer or touch finger.
  * - Uses transform + opacity + CSS vars only (zero layout thrash)
  * - Leaves vertical scrolling completely smooth (touch-action: pan-y)
  * - Respects prefers-reduced-motion
@@ -88,6 +88,11 @@ export default function TiltCard({
       className={`glass-card tilt-card relative overflow-hidden ${className}`}
       {...rest}
     >
+      {/* Crisp specular top-edge sheen on hover */}
+      <span
+        aria-hidden="true"
+        className="tilt-card-sheen pointer-events-none absolute inset-x-0 top-0 z-20 h-px"
+      />
       {/* Soft indigo pointer-following glow (no neon, opacity-only transition) */}
       <span aria-hidden="true" className="tilt-card-glow pointer-events-none absolute inset-0" />
       <div className={`relative z-10 h-full ${contentClassName}`}>{children}</div>

@@ -7,24 +7,24 @@
 --
 -- Security guarantees:
 -- - Row Level Security (RLS) is enabled on BOTH tables.
--- - Reviews: public (anon) can ONLY read rows where is_approved = true, and can
---   ONLY insert new rows with is_approved = false (forced by GRANT + CHECK).
+-- - Reviews: auto-approval is ENABLED per owner preference (is_approved defaults
+--   to true and anon INSERT checks is_approved = true). Public (anon) can read
+--   approved rows and can still be moderated/hidden anytime in Supabase Dashboard.
 -- - Challenges: public (anon) can ONLY insert new rows (status = 'new').
 --   Challenge submissions and contact details are NEVER publicly readable.
 -- - Project ratings view uses security_invoker = true so RLS still applies.
--- - Only you (inside Supabase Dashboard) can approve reviews or read challenges.
 --
 -- Known spam note (Turnstile skipped for now):
 -- Direct public INSERTs via the publishable/anon key mean a technical user
 -- could bypass frontend honeypot/cooldown checks. To harden further later,
 -- move inserts behind a Supabase Edge Function with server-side Turnstile
--- verification and remove direct anon INSERT policies.
+-- verification and/or switch is_approved default back to false.
 -- =============================================================================
 
 create extension if not exists pgcrypto;
 
 -- -----------------------------------------------------------------------------
--- 1. REVIEWS TABLE (public read ONLY when approved)
+-- 1. REVIEWS TABLE (auto-approval ON; moderators can toggle is_approved = false)
 -- -----------------------------------------------------------------------------
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
@@ -33,7 +33,7 @@ create table if not exists public.reviews (
   reviewer_name text not null check (char_length(btrim(reviewer_name)) between 2 and 60),
   rating smallint not null check (rating between 1 and 5),
   comment text not null check (char_length(btrim(comment)) between 5 and 600),
-  is_approved boolean not null default false,
+  is_approved boolean not null default true,
   created_at timestamptz not null default now(),
   constraint reviews_target_repo_check check (
     (target_type = 'site' and repo_name is null)
@@ -57,11 +57,11 @@ alter table public.reviews enable row level security;
 -- Least-privilege table grants
 revoke all on table public.reviews from anon, authenticated;
 
--- Visitors can read approved reviews (RLS still enforces is_approved = true)
+-- Visitors can read approved reviews (RLS enforces is_approved = true)
 grant select (id, target_type, repo_name, reviewer_name, rating, comment, is_approved, created_at)
   on table public.reviews to anon;
 
--- Visitors can insert only public review fields; is_approved always defaults to false
+-- Visitors can insert only public review fields; is_approved defaults to true (auto-approval)
 grant insert (target_type, repo_name, reviewer_name, rating, comment)
   on table public.reviews to anon;
 
@@ -77,7 +77,7 @@ create policy "Public can submit pending reviews"
   on public.reviews
   for insert
   to anon
-  with check (is_approved = false);
+  with check (is_approved = true);
 
 -- -----------------------------------------------------------------------------
 -- 2. PROJECT RATING STATS VIEW (approved project reviews ONLY)

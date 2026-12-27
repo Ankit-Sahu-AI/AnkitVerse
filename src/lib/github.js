@@ -23,6 +23,144 @@ const PREFERRED_ORDER_MAP = new Map(
   PREFERRED_REPO_ORDER.map((name, index) => [name.toLowerCase(), index])
 );
 
+/**
+ * Verified public GitHub API snapshot (fetched via GitHub API for Ankit-Sahu-AI).
+ * Used strictly as a fallback when GitHub is rate-limited or offline and no
+ * local cache is available. Zero fabricated repos, links, or stats.
+ */
+export const VERIFIED_REPO_SNAPSHOT = [
+  {
+    id: 'snap-kaiser-ai-termux-v1',
+    name: 'Kaiser-AI-Termux-v1',
+    description:
+      'A modular, zero-crash autonomous AI agent framework built for Android Termux with multi-provider fallback and persistent memory.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/Kaiser-AI-Termux-v1',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 1,
+    updatedAt: '2026-12-19T08:17:41Z',
+  },
+  {
+    id: 'snap-github-auto-publisher',
+    name: 'GitHub-Auto-Publisher',
+    description:
+      'A Python utility to automatically publish code files and projects to GitHub using the Gemini AI API.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/GitHub-Auto-Publisher',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-11-27T14:05:22Z',
+  },
+  {
+    id: 'snap-offline-c-compiler',
+    name: 'Offline-C-Compiler',
+    description:
+      'A single-file, zero-dependency offline C compiler and code editor that runs directly in the browser using an embedded JSCPP interpreter.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/Offline-C-Compiler',
+    homepage: null,
+    language: 'HTML',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-12-13T15:00:57Z',
+  },
+  {
+    id: 'snap-cli-news-weather',
+    name: 'CLI-News-and-Weather-Portal-AI-assisted',
+    description: 'Description coming soon',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/CLI-News-and-Weather-Portal-AI-assisted',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-11-13T06:01:51Z',
+  },
+  {
+    id: 'snap-python-practice-hub',
+    name: 'Python-Practice-Hub',
+    description: 'Description coming soon',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/Python-Practice-Hub',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-11-10T16:45:33Z',
+  },
+  {
+    id: 'snap-coding-practice-hub',
+    name: 'Coding-Practice-Hub',
+    description: 'My coding practice repository',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/Coding-Practice-Hub',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-11-27T14:19:22Z',
+  },
+  {
+    id: 'snap-python-cli-calculator',
+    name: 'python-cli-calculator',
+    description:
+      'A simple command-line interface calculator that evaluates mathematical expressions dynamically with error handling.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/python-cli-calculator',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-11-24T10:32:08Z',
+  },
+  {
+    id: 'snap-number-guessing-game',
+    name: 'Number-Guessing-Game',
+    description: 'A simple number guessing game in python.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/Number-Guessing-Game',
+    homepage: null,
+    language: 'Python',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-10-29T19:38:27Z',
+  },
+  {
+    id: 'snap-ankitverse',
+    name: 'AnkitVerse',
+    description:
+      'Personal website of Ankit Sahu, a BCA 1st-year student building Python CLI tools and AI workflows.',
+    htmlUrl: 'https://github.com/Ankit-Sahu-AI/AnkitVerse',
+    homepage: null,
+    language: 'JavaScript',
+    topics: [],
+    githubStars: 0,
+    updatedAt: '2026-12-25T08:35:12Z',
+  },
+];
+
+export const REPO_CATEGORIES = ['All', 'AI & Agents', 'CLI & Python', 'Web Tools', 'Practice'];
+
+export function getRepoCategory(repo) {
+  const name = String(repo?.name || '').toLowerCase();
+  const desc = String(repo?.description || '').toLowerCase();
+  const lang = String(repo?.language || '').toLowerCase();
+  const combined = `${name} ${desc}`;
+
+  if (
+    name.includes('kaiser') ||
+    name.includes('auto-publisher') ||
+    combined.includes('ai agent') ||
+    combined.includes('gemini') ||
+    combined.includes('llm')
+  ) {
+    return 'AI & Agents';
+  }
+  if (name.includes('practice') || name.includes('guessing')) {
+    return 'Practice';
+  }
+  if (lang === 'html' || lang === 'javascript' || lang === 'typescript' || name.includes('ankitverse') || name.includes('compiler')) {
+    return 'Web Tools';
+  }
+  return 'CLI & Python';
+}
+
 const PRIOR_MEAN = 3;
 const PRIOR_WEIGHT = 3;
 
@@ -129,7 +267,7 @@ function formatResetTime(resetHeader) {
  * - Skips forks and archived repositories
  * - Uses only exact links returned by the GitHub API (never guesses URLs)
  * - Caches results in localStorage (15 min TTL)
- * - Gracefully handles GitHub API rate limits (403/429) and network errors
+ * - Falls back gracefully to stale cache, then to verified GitHub snapshot
  */
 export async function fetchPublicRepos({ forceRefresh = false } = {}) {
   const cached = readCache();
@@ -160,15 +298,19 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
 
     if (isRateLimited) {
       const resetTime = formatResetTime(resetHeader);
+      const fallbackRepos =
+        cached && cached.repos.length > 0 ? cached.repos : VERIFIED_REPO_SNAPSHOT;
+      const source = cached && cached.repos.length > 0 ? 'stale-cache' : 'snapshot';
       return {
-        repos: cached ? sortReposByWeightedRating(cached.repos) : [],
+        repos: sortReposByWeightedRating(fallbackRepos),
         fetchedAt: cached ? cached.fetchedAt : null,
-        source: cached ? 'stale-cache' : 'none',
+        source,
         rateLimited: true,
         resetTime,
-        error: cached
-          ? `GitHub rate limit reached. Showing cached projects${resetTime ? ` (resets around ${resetTime})` : ''}.`
-          : `GitHub rate limit reached right now. Please try again${resetTime ? ` after ${resetTime}` : ' in a little while'}.`,
+        error:
+          source === 'stale-cache'
+            ? `GitHub rate limit reached. Showing cached projects${resetTime ? ` (resets around ${resetTime})` : ''}.`
+            : `GitHub rate limit reached. Showing a verified repository snapshot${resetTime ? ` (live API resets around ${resetTime})` : ''}.`,
       };
     }
 
@@ -218,15 +360,19 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
       error: null,
     };
   } catch {
+    const fallbackRepos =
+      cached && cached.repos.length > 0 ? cached.repos : VERIFIED_REPO_SNAPSHOT;
+    const source = cached && cached.repos.length > 0 ? 'stale-cache' : 'snapshot';
     return {
-      repos: cached ? sortReposByWeightedRating(cached.repos) : [],
+      repos: sortReposByWeightedRating(fallbackRepos),
       fetchedAt: cached ? cached.fetchedAt : null,
-      source: cached ? 'stale-cache' : 'none',
+      source,
       rateLimited: false,
       resetTime: null,
-      error: cached
-        ? 'Could not reach GitHub right now. Showing your cached projects.'
-        : 'Could not load projects from GitHub right now. Please check your connection and try again.',
+      error:
+        source === 'stale-cache'
+          ? 'Could not reach GitHub right now. Showing your cached projects.'
+          : 'Could not reach GitHub live API right now. Showing a verified repository snapshot.',
     };
   }
 }

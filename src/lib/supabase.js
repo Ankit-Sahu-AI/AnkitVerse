@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
 const supabasePublicKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
@@ -18,6 +18,29 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
+function formatSupabaseError(context, error, fallbackMessage) {
+  console.error(`[Supabase:${context}]`, error);
+  const code = error?.code;
+  const message = String(error?.message || '');
+
+  if (code === 'PGRST205' || code === '42P01') {
+    return 'Database tables are not set up yet. Please run supabase/schema.sql in Supabase SQL Editor.';
+  }
+  if (code === '42501') {
+    return 'Permission denied by database security policy (RLS). Please check supabase/schema.sql.';
+  }
+  if (code === '23514') {
+    return 'Some fields did not meet validation rules. Please check your inputs and try again.';
+  }
+  if (/invalid api key|jwt/i.test(message)) {
+    return 'Invalid Supabase API key. Please check VITE_SUPABASE_PUBLISHABLE_KEY.';
+  }
+  if (/failed to fetch|networkerror/i.test(message)) {
+    return 'Could not reach Supabase right now. Please check your internet connection and try again.';
+  }
+  return fallbackMessage;
+}
+
 /**
  * Fetch publicly approved reviews only (RLS enforces is_approved = true).
  */
@@ -29,13 +52,18 @@ export async function fetchApprovedReviews() {
   const { data, error } = await supabase
     .from('reviews')
     .select('id, target_type, repo_name, reviewer_name, rating, comment, created_at')
+    .eq('is_approved', true)
     .order('created_at', { ascending: false })
     .limit(100);
 
   if (error) {
     return {
       reviews: [],
-      error: 'Could not load reviews right now. Please try again shortly.',
+      error: formatSupabaseError(
+        'fetchApprovedReviews',
+        error,
+        'Could not load reviews right now. Please try again shortly.'
+      ),
       configured: true,
     };
   }
@@ -57,6 +85,9 @@ export async function fetchProjectRatingStats() {
     .select('repo_name, rating_count, rating_sum, avg_rating');
 
   if (error || !Array.isArray(data)) {
+    if (error) {
+      console.error('[Supabase:fetchProjectRatingStats]', error);
+    }
     return { stats: {}, configured: true };
   }
 
@@ -91,6 +122,9 @@ export async function fetchApprovedProjectComments() {
     .limit(100);
 
   if (error || !Array.isArray(data)) {
+    if (error) {
+      console.error('[Supabase:fetchApprovedProjectComments]', error);
+    }
     return { commentsByRepo: {}, configured: true };
   }
 
@@ -107,8 +141,8 @@ export async function fetchApprovedProjectComments() {
 }
 
 /**
- * Submit a new review (always inserted as pending; is_approved defaults to false).
- * IMPORTANT: Never chain .select() after .insert() under strict RLS.
+ * Submit a new review (auto-approved by DB default + RLS policy).
+ * IMPORTANT: Never chain .select() after .insert() under strict column grants.
  */
 export async function submitReview({ targetType, repoName, reviewerName, rating, comment }) {
   if (!supabase) {
@@ -117,7 +151,7 @@ export async function submitReview({ targetType, repoName, reviewerName, rating,
 
   const payload = {
     target_type: targetType,
-    repo_name: targetType === 'project' ? repoName : null,
+    repo_name: targetType === 'project' ? repoName.trim() : null,
     reviewer_name: reviewerName.trim(),
     rating: Number(rating),
     comment: comment.trim(),
@@ -128,7 +162,11 @@ export async function submitReview({ targetType, repoName, reviewerName, rating,
   if (error) {
     return {
       ok: false,
-      error: 'Could not submit your review. Please check your inputs and try again.',
+      error: formatSupabaseError(
+        'submitReview',
+        error,
+        'Could not submit your review. Please check your inputs and try again.'
+      ),
     };
   }
 
@@ -156,7 +194,11 @@ export async function submitChallenge({ visitorName, contactInfo, taskTitle, tas
   if (error) {
     return {
       ok: false,
-      error: 'Could not send your challenge. Please check your inputs and try again.',
+      error: formatSupabaseError(
+        'submitChallenge',
+        error,
+        'Could not send your challenge. Please check your inputs and try again.'
+      ),
     };
   }
 

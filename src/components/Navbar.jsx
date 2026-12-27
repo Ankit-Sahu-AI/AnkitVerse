@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '../data/profile.js';
+import BrandMark from './BrandMark.jsx';
 
-export default function Navbar({ isDark, onToggleTheme }) {
+export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pillStyle, setPillStyle] = useState({ x: 0, width: 0, visible: false });
@@ -55,18 +56,20 @@ export default function Navbar({ isDark, onToggleTheme }) {
   return (
     <header
       className={`nav-frosted sticky top-0 z-50 w-full transition-shadow duration-300 ${
-        scrolled ? 'shadow-[0_6px_24px_-14px_rgba(15,23,42,0.16)] dark:shadow-none' : ''
+        scrolled ? 'shadow-[0_8px_28px_-14px_rgba(15,23,42,0.18)] dark:shadow-[0_10px_28px_-18px_rgba(0,0,0,0.65)]' : ''
       }`}
     >
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand — minimum 44px tap target */}
+        {/* Brand — circular logo + Space Grotesk wordmark, minimum 44px tap target */}
         <Link
           to="/"
           className="tap-press group inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#0284C7] text-white shadow-sm shadow-indigo-500/20 transition-transform duration-200 group-hover:scale-105">
-            <Sparkles className="h-4 w-4" />
-          </span>
+          <BrandMark
+            size="md"
+            alt="AnkitVerse logo"
+            className="transition-transform duration-200 group-hover:scale-105"
+          />
           <span
             style={{ fontFamily: "'Space Grotesk', 'Inter', sans-serif" }}
             className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-slate-100"
@@ -80,7 +83,7 @@ export default function Navbar({ isDark, onToggleTheme }) {
         <nav
           ref={navRef}
           aria-label="Main navigation"
-          className="relative hidden items-center gap-1 rounded-full border border-slate-900/8 bg-white/75 p-1 backdrop-blur-md md:flex dark:border-slate-700/60 dark:bg-slate-900/70"
+          className="relative hidden items-center gap-1 rounded-full border border-slate-900/8 bg-white/78 p-1 backdrop-blur-md md:flex dark:border-slate-700/60 dark:bg-slate-900/72"
         >
           <span
             aria-hidden="true"
@@ -112,8 +115,21 @@ export default function Navbar({ isDark, onToggleTheme }) {
           ))}
         </nav>
 
-        {/* Right actions — 44×44px tap targets for mobile */}
+        {/* Right actions — Command Palette trigger, theme toggle, mobile menu */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-label="Open command palette"
+            title="Quick jump (⌘K)"
+            className="tap-press inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-900/10 bg-white/85 px-0 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:w-auto sm:px-3.5 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
+          >
+            <Search className="h-[17px] w-[17px]" />
+            <kbd className="hidden rounded-md border border-slate-900/10 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              ⌘K
+            </kbd>
+          </button>
+
           <button
             type="button"
             onClick={onToggleTheme}

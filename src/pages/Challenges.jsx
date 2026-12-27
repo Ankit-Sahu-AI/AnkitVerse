@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Send, Sparkles } from 'lucide-react';
 import { isSupabaseConfigured, submitChallenge } from '../lib/supabase.js';
 import { getCooldownRemainingSec, markSubmitted } from '../lib/cooldown.js';
+import { PROFILE } from '../data/profile.js';
 import TiltCard from '../components/TiltCard.jsx';
 import InteractiveButton from '../components/InteractiveButton.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -34,10 +35,18 @@ export default function Challenges() {
   const [contactInfo, setContactInfo] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDetails, setTaskDetails] = useState('');
+  const [selectedChip, setSelectedChip] = useState(null);
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+
+  const applyStarterChip = (chip) => {
+    setSelectedChip(chip.label);
+    setTaskTitle(chip.title);
+    setTaskDetails(chip.details);
+    setError(null);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,6 +94,7 @@ export default function Challenges() {
     setContactInfo('');
     setTaskTitle('');
     setTaskDetails('');
+    setSelectedChip(null);
     setSubmitted(true);
   };
 
@@ -167,6 +177,33 @@ export default function Challenges() {
                 />
               </div>
 
+              {/* One-tap starter idea chips */}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  Need inspiration? Tap a starter idea
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {PROFILE.challengeStarters.map((chip) => {
+                    const active = selectedChip === chip.label;
+                    return (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => applyStarterChip(chip)}
+                        className={`tap-press inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                          active
+                            ? 'bg-[#4F46E5] text-white shadow-xs dark:bg-indigo-500'
+                            : 'border border-indigo-200/80 bg-white/90 text-[#3730A3] hover:border-indigo-400 hover:bg-indigo-50/80 dark:border-indigo-400/25 dark:bg-slate-900/80 dark:text-sky-200 dark:hover:border-sky-400/50 dark:hover:bg-indigo-500/20'
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label
@@ -218,7 +255,10 @@ export default function Challenges() {
                   maxLength={120}
                   placeholder="Short title for the task or idea"
                   value={taskTitle}
-                  onChange={(e) => setTaskTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTaskTitle(e.target.value);
+                    if (selectedChip) setSelectedChip(null);
+                  }}
                   className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
@@ -241,7 +281,10 @@ export default function Challenges() {
                   maxLength={1500}
                   placeholder="Describe the problem, expected output, or any helpful context..."
                   value={taskDetails}
-                  onChange={(e) => setTaskDetails(e.target.value)}
+                  onChange={(e) => {
+                    setTaskDetails(e.target.value);
+                    if (selectedChip) setSelectedChip(null);
+                  }}
                   className="input-calm mt-1.5 w-full resize-y rounded-2xl border border-slate-900/12 bg-white/90 px-4 py-3 text-base leading-relaxed text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>

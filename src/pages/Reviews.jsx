@@ -147,6 +147,10 @@ export default function Reviews() {
     setRating(0);
     setComment('');
     setSubmitted(true);
+    const refreshed = await fetchApprovedReviews();
+    if (!refreshed.error) {
+      setReviews(refreshed.reviews);
+    }
   };
 
   const filteredReviews = reviews.filter((r) => {
@@ -168,8 +172,8 @@ export default function Reviews() {
         </h1>
 
         <p className="animate-fade-up-delay-2 mt-4 text-[15px] leading-[1.75] text-slate-600 sm:text-base dark:text-slate-300">
-          Share a 1–5 star rating and feedback for AnkitVerse or any public project. Every review is
-          reviewed by Ankit first and stays hidden until approved.
+          Share a 1–5 star rating and feedback for AnkitVerse or any public project. Auto-approval
+          is enabled, so valid reviews appear right away.
         </p>
       </div>
 
@@ -183,7 +187,7 @@ export default function Reviews() {
             </h2>
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
               <ShieldCheck className="h-4 w-4 text-[#4F46E5] dark:text-sky-300" />
-              Appears publicly only after manual approval.
+              Auto-approved on submit; moderated via Supabase RLS.
             </p>
 
             {!isSupabaseConfigured && (
@@ -338,8 +342,7 @@ export default function Reviews() {
                 >
                   <CheckCircle2 className="animate-check-burst mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Thank you! Your review has been saved as pending and will appear here once Ankit
-                    approves it.
+                    Thank you! Your review has been published and now appears in the reviews feed.
                   </span>
                 </div>
               )}
@@ -361,7 +364,7 @@ export default function Reviews() {
         <div className="lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-semibold text-[#0F172A] dark:text-white">
-              Approved Reviews
+              Published Reviews
             </h2>
 
             <div className="inline-flex items-center gap-1 rounded-full border border-slate-900/8 bg-white/75 p-1 dark:border-slate-700/60 dark:bg-slate-900/70">
@@ -404,11 +407,10 @@ export default function Reviews() {
                   <Star className="h-5 w-5" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#0F172A] dark:text-white">
-                  No approved reviews yet
+                  No reviews yet
                 </h3>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  Be the first to leave honest feedback. Reviews stay hidden until Ankit approves
-                  them.
+                  Be the first to leave honest feedback for AnkitVerse or any public project.
                 </p>
               </TiltCard>
             </Reveal>

@@ -30,12 +30,24 @@ import Reveal from '../components/Reveal.jsx';
 
 function ProjectSkeleton() {
   return (
-    <div className="glass-card p-6 sm:p-7">
-      <div className="h-5 w-36 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-800" />
-      <div className="mt-4 h-6 w-2/3 animate-pulse rounded-lg bg-slate-200/80 dark:bg-slate-800" />
-      <div className="mt-3 h-4 w-full animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800/70" />
-      <div className="mt-2 h-4 w-5/6 animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800/70" />
-      <div className="mt-6 h-11 w-36 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-800" />
+    <div className="glass-card flex min-h-[264px] flex-col p-6 sm:p-7" aria-hidden="true">
+      <div className="flex items-center justify-between gap-2">
+        <div className="h-6 w-32 animate-pulse rounded-full bg-slate-200/85 dark:bg-slate-800" />
+        <div className="h-6 w-16 animate-pulse rounded-full bg-slate-200/75 dark:bg-slate-800/80" />
+      </div>
+      <div className="mt-4 h-6 w-2/3 animate-pulse rounded-lg bg-slate-200/85 dark:bg-slate-800" />
+      <div className="mt-3 flex-1 space-y-2">
+        <div className="h-4 w-full animate-pulse rounded-md bg-slate-200/65 dark:bg-slate-800/70" />
+        <div className="h-4 w-5/6 animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800/65" />
+      </div>
+      <div className="mt-5 flex items-center justify-between border-t border-slate-900/6 pt-3.5 dark:border-slate-700/50">
+        <div className="h-3.5 w-16 animate-pulse rounded-md bg-slate-200/65 dark:bg-slate-800/70" />
+        <div className="h-3.5 w-24 animate-pulse rounded-md bg-slate-200/65 dark:bg-slate-800/70" />
+      </div>
+      <div className="mt-4 flex gap-2.5">
+        <div className="h-11 w-24 animate-pulse rounded-full bg-slate-200/85 dark:bg-slate-800" />
+        <div className="h-11 w-24 animate-pulse rounded-full bg-slate-200/70 dark:bg-slate-800/75" />
+      </div>
     </div>
   );
 }
@@ -401,12 +413,12 @@ export default function Projects() {
             <RefreshCw className={`h-4 w-4 ${state.refreshing ? 'animate-spin' : ''}`} />
             {state.refreshing ? 'Refreshing...' : 'Refresh'}
           </InteractiveButton>
-          <span className="text-xs text-slate-600 dark:text-slate-400">
+          <span className="inline-block min-h-[16px] text-xs text-slate-600 dark:text-slate-400">
             {state.source === 'snapshot'
               ? 'Offline snapshot'
               : cacheAge
                 ? `Updated ${cacheAge}${state.source === 'cache' || state.source === 'stale-cache' ? ' (cached)' : ''}`
-                : null}
+                : ''}
           </span>
         </div>
       </div>
@@ -549,7 +561,10 @@ export default function Projects() {
 
       {/* Public repos grid */}
       {!state.loading && visibleRepos.length > 0 && (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:gap-6">
+        <div
+          key={`${state.loading}-${category}`}
+          className="content-swap mt-8 grid gap-5 sm:grid-cols-2 lg:gap-6"
+        >
           {visibleRepos.map((repo, idx) => {
             const isFeatured = showFeaturedSpan && idx === 0;
             const stat = getRepoRatingStat(state.ratingsByRepo, repo.name);

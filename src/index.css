@@ -762,6 +762,55 @@ details.roadmap-item:not([open])::details-content {
   animation: contentSwap 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Interactive AI Engineering neural-loop loader */
+@keyframes aiOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aiCorePulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes aiNodeRing {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.ai-loader-orbit {
+  transform-origin: 32px 32px;
+  animation: aiOrbitSpin 8s linear infinite;
+}
+
+.ai-loader-core {
+  transform-origin: 32px 33px;
+  animation: aiCorePulse 1.8s ease-in-out infinite;
+}
+
+.ai-loader-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aiNodeRing 0.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -773,6 +822,9 @@ details.roadmap-item:not([open])::details-content {
   .animate-fade-up-delay-3,
   .animate-gentle-float,
   .content-swap,
+  .ai-loader-orbit,
+  .ai-loader-core,
+  .ai-loader-ring,
   .status-dot::before,
   .terminal-caret {
     animation: none;

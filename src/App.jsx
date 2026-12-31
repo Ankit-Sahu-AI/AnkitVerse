@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Layout from './components/Layout.jsx';
+import AILoader from './components/AILoader.jsx';
 import Home from './pages/Home.jsx';
 import { useTheme } from './hooks/useTheme.js';
 
@@ -14,12 +15,11 @@ const Contact = lazy(() => import('./pages/Contact.jsx'));
 function RouteLoader() {
   return (
     <div
-      className="mx-auto min-h-[calc(100dvh-4.25rem)] max-w-6xl px-5 py-16 sm:px-6 lg:px-8"
+      className="mx-auto flex min-h-[calc(100dvh-4.25rem)] max-w-6xl flex-col items-center justify-center px-5 py-16 sm:px-6 lg:px-8"
       aria-busy="true"
       aria-live="polite"
     >
-      <div className="glass-card h-10 w-48 animate-pulse" />
-      <div className="glass-card mt-5 h-32 w-full animate-pulse" />
+      <AILoader />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -16,12 +16,18 @@ import Reveal from '../components/Reveal.jsx';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(PROFILE.socials.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       // Fallback ignored if clipboard blocked
     }
@@ -40,9 +46,7 @@ export default function Contact() {
         </h1>
 
         <p className="animate-fade-up-delay-2 mt-4 text-[15px] leading-[1.78] text-slate-600 sm:text-lg dark:text-slate-300">
-          Thanks for visiting AnkitVerse! I&apos;m still early on my 2026–2029 journey toward AI &amp;
-          LLM Engineering, and I&apos;m always glad to connect with fellow learners, builders, and
-          mentors. Feel free to reach out through any of the links below.
+          Actively building toward AI &amp; LLM Engineering (2026–2029) and open to Python/AI collaborations, open-source work, and sharp technical feedback. Reach out anytime — I typically reply within 24–48 hours.
         </p>
       </div>
 
@@ -61,7 +65,7 @@ export default function Contact() {
               <InteractiveButton
                 href={PROFILE.socials.github}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="me noopener noreferrer"
                 variant="secondary"
                 className="min-h-[44px] w-full px-5 py-2 text-sm"
               >
@@ -85,7 +89,7 @@ export default function Contact() {
               <InteractiveButton
                 href={PROFILE.socials.instagram}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="me noopener noreferrer"
                 variant="secondary"
                 className="min-h-[44px] w-full px-5 py-2 text-sm"
               >
@@ -111,7 +115,7 @@ export default function Contact() {
                 variant="primary"
                 className="min-h-[44px] flex-1 px-4 py-2 text-sm"
               >
-                Email
+                Send Email
               </InteractiveButton>
               <InteractiveButton
                 type="button"
@@ -127,6 +131,7 @@ export default function Contact() {
                   <Copy className="h-4 w-4" />
                 )}
               </InteractiveButton>
+              <span role="status" aria-live="polite" className="sr-only">{copied ? 'Email copied to clipboard.' : ''}</span>
             </div>
           </TiltCard>
         </Reveal>
@@ -134,7 +139,7 @@ export default function Contact() {
 
       {/* Closing CTA card */}
       <Reveal delay={120} className="mt-10">
-        <TiltCard as="div" className="p-7 sm:p-10">
+        <TiltCard as="div" interactive={false} className="p-7 sm:p-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-lg">
               <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">

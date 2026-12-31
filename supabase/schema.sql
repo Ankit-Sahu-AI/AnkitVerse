@@ -7,9 +7,9 @@
 --
 -- Security guarantees:
 -- - Row Level Security (RLS) is enabled on BOTH tables.
--- - Reviews: auto-approval is ENABLED per owner preference (is_approved defaults
---   to true and anon INSERT checks is_approved = true). Public (anon) can read
---   approved rows and can still be moderated/hidden anytime in Supabase Dashboard.
+-- - Reviews: manual moderation is ENABLED by default (is_approved defaults to
+--   false and anon INSERT enforces is_approved = false). Public (anon) can
+--   read only approved rows (is_approved = true) published by the owner.
 -- - Challenges: public (anon) can ONLY insert new rows (status = 'new').
 --   Challenge submissions and contact details are NEVER publicly readable.
 -- - Project ratings view uses security_invoker = true so RLS still applies.
@@ -18,22 +18,25 @@
 -- Direct public INSERTs via the publishable/anon key mean a technical user
 -- could bypass frontend honeypot/cooldown checks. To harden further later,
 -- move inserts behind a Supabase Edge Function with server-side Turnstile
--- verification and/or switch is_approved default back to false.
+-- verification and IP rate limiting, then revoke anon INSERT grants.
 -- =============================================================================
 
 create extension if not exists pgcrypto;
 
 -- -----------------------------------------------------------------------------
--- 1. REVIEWS TABLE (auto-approval ON; moderators can toggle is_approved = false)
+-- 1. REVIEWS TABLE (manual approval default; owner sets is_approved = true)
 -- -----------------------------------------------------------------------------
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   target_type text not null check (target_type in ('site', 'project')),
   repo_name text,
-  reviewer_name text not null check (char_length(btrim(reviewer_name)) between 2 and 60),
+  reviewer_name text not null check (
+    char_length(btrim(reviewer_name)) between 2 and 60
+    and reviewer_name !~ E'[\\x00-\\x1F\\x7F]'
+  ),
   rating smallint not null check (rating between 1 and 5),
   comment text not null check (char_length(btrim(comment)) between 5 and 600),
-  is_approved boolean not null default true,
+  is_approved boolean not null default false,
   created_at timestamptz not null default now(),
   constraint reviews_target_repo_check check (
     (target_type = 'site' and repo_name is null)
@@ -41,7 +44,8 @@ create table if not exists public.reviews (
       target_type = 'project'
       and repo_name is not null
       and char_length(btrim(repo_name)) between 1 and 100
-      and repo_name ~ '^[A-Za-z0-9._-]+$'
+      and repo_name ~ '^[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]$'
+      and repo_name !~ '\.\.'
     )
   )
 );
@@ -61,7 +65,7 @@ revoke all on table public.reviews from anon, authenticated;
 grant select (id, target_type, repo_name, reviewer_name, rating, comment, is_approved, created_at)
   on table public.reviews to anon;
 
--- Visitors can insert only public review fields; is_approved defaults to true (auto-approval)
+-- Visitors can insert only public review fields; is_approved defaults to false (pending moderation)
 grant insert (target_type, repo_name, reviewer_name, rating, comment)
   on table public.reviews to anon;
 
@@ -77,7 +81,7 @@ create policy "Public can submit pending reviews"
   on public.reviews
   for insert
   to anon
-  with check (is_approved = true);
+  with check (is_approved = false);
 
 -- -----------------------------------------------------------------------------
 -- 2. PROJECT RATING STATS VIEW (approved project reviews ONLY)
@@ -103,9 +107,22 @@ grant select on table public.project_rating_stats to anon;
 -- -----------------------------------------------------------------------------
 create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
-  visitor_name text not null check (char_length(btrim(visitor_name)) between 2 and 60),
-  contact_info text not null check (char_length(btrim(contact_info)) between 4 and 120),
-  task_title text not null check (char_length(btrim(task_title)) between 4 and 120),
+  visitor_name text not null check (
+    char_length(btrim(visitor_name)) between 2 and 60
+    and visitor_name !~ E'[\\x00-\\x1F\\x7F]'
+  ),
+  contact_info text not null check (
+    char_length(btrim(contact_info)) between 4 and 120
+    and contact_info !~ E'[\\x00-\\x1F\\x7F]'
+    and (
+      contact_info ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+      or contact_info ~ '^@[A-Za-z0-9._-]{2,60}$'
+    )
+  ),
+  task_title text not null check (
+    char_length(btrim(task_title)) between 4 and 120
+    and task_title !~ E'[\\x00-\\x1F\\x7F]'
+  ),
   task_details text not null check (char_length(btrim(task_details)) between 10 and 1500),
   status text not null default 'new' check (status in ('new', 'reviewing', 'accepted', 'done', 'declined')),
   created_at timestamptz not null default now()

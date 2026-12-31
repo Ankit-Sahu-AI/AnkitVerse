@@ -113,7 +113,7 @@ function ProjectInspectModal({ repo, stat, comments, onClose }) {
       onPointerUp={handlePointerUp}
       className="calm-dialog max-w-2xl"
     >
-      <div className="max-h-[85dvh] overflow-y-auto rounded-[20px] border border-slate-900/12 bg-[#FAFAF7] p-6 shadow-2xl shadow-slate-900/25 sm:p-8 dark:border-slate-700/80 dark:bg-[#0F172A] dark:shadow-black/65">
+      <div className="max-h-[85dvh] overflow-y-auto rounded-[20px] border border-slate-400/70 bg-[#FAFAF7] p-6 shadow-2xl shadow-slate-900/25 sm:p-8 dark:border-slate-500/80 dark:bg-[#0F172A] dark:shadow-black/65">
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -127,12 +127,12 @@ function ProjectInspectModal({ repo, stat, comments, onClose }) {
                 </span>
               )}
             </div>
-            <h1
+            <h2
               id="inspect-modal-title"
               className="mt-3 break-words text-2xl font-bold text-[#0F172A] sm:text-3xl dark:text-white"
             >
               {repo.name}
-            </h1>
+            </h2>
           </div>
 
           <button
@@ -140,7 +140,7 @@ function ProjectInspectModal({ repo, stat, comments, onClose }) {
             autoFocus
             onClick={() => dialogRef.current?.close()}
             aria-label="Close project details"
-            className="tap-press flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/85 text-slate-700 hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:text-sky-300"
+            className="tap-press flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/85 text-slate-700 hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:text-sky-300"
           >
             <X className="h-5 w-5" />
           </button>
@@ -177,7 +177,7 @@ function ProjectInspectModal({ repo, stat, comments, onClose }) {
               <Star
                 className={`h-4 w-4 ${
                   hasRatings
-                    ? 'fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300'
+                    ? 'fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300'
                     : 'text-slate-400'
                 }`}
               />
@@ -232,8 +232,8 @@ function ProjectInspectModal({ repo, stat, comments, onClose }) {
                     <span className="font-semibold text-[#0F172A] dark:text-slate-100">
                       {c.reviewer_name}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-300">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300" />
+                    <span className="inline-flex items-center gap-0.5 text-amber-800 dark:text-amber-300">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300" />
                       {c.rating}
                     </span>
                   </div>
@@ -386,8 +386,7 @@ export default function Projects() {
             <span className="font-semibold text-[#0F172A] dark:text-white">
               {PROFILE.githubUsername}
             </span>{' '}
-            with a verified snapshot fallback, category filters, instant search, and visitor-rating
-            ranking.
+            Live-synced from GitHub with category filters, instant search, and community ratings.
           </p>
         </div>
 
@@ -403,7 +402,7 @@ export default function Projects() {
           </InteractiveButton>
           <span className="text-xs text-slate-600 dark:text-slate-400">
             {state.source === 'snapshot'
-              ? 'Verified snapshot fallback'
+              ? 'Offline snapshot'
               : cacheAge
                 ? `Updated ${cacheAge}${state.source === 'cache' || state.source === 'stale-cache' ? ' (cached)' : ''}`
                 : null}
@@ -415,7 +414,7 @@ export default function Projects() {
       {!state.loading && state.repos.length > 0 && (
         <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
             className="flex flex-wrap items-center gap-2"
           >
@@ -427,12 +426,11 @@ export default function Projects() {
                 <button
                   key={cat}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setCategory(cat)}
-                  className={`tap-press inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                  className={`tap-press inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                     active
-                      ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/25 dark:bg-indigo-500 dark:text-white'
+                      ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/25 dark:bg-[#4F46E5] dark:text-white'
                       : 'border border-slate-900/10 bg-white/85 text-slate-700 hover:border-indigo-300 hover:text-[#4F46E5] dark:border-slate-700/70 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:text-sky-200'
                   }`}
                 >
@@ -462,7 +460,7 @@ export default function Projects() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search repos, language..."
               aria-label="Search projects"
-              className="input-calm min-h-[44px] w-full rounded-full border border-slate-900/12 bg-white/90 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="input-calm min-h-[44px] w-full rounded-full border border-slate-400/70 bg-white/90 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-500 dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
         </div>
@@ -581,7 +579,7 @@ export default function Projects() {
                       </span>
                       {hasRatings && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50/90 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:border-amber-400/25 dark:bg-amber-500/15 dark:text-amber-200">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300" />
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300" />
                           {stat.avg.toFixed(1)} ({stat.count})
                         </span>
                       )}
@@ -641,8 +639,8 @@ export default function Projects() {
                               <span className="font-semibold text-[#0F172A] dark:text-slate-100">
                                 {c.reviewer_name}
                               </span>
-                              <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-300">
-                                <Star className="h-3 w-3 fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300" />
+                              <span className="inline-flex items-center gap-0.5 text-amber-800 dark:text-amber-300">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300" />
                                 {c.rating}
                               </span>
                             </div>

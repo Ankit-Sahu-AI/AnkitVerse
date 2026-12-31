@@ -21,21 +21,35 @@ import {
   X,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile.js';
+import { useDialogLightDismiss } from '../hooks/useDialogLightDismiss.js';
 import BrandMark from './BrandMark.jsx';
 
 /**
  * Accessible ⌘K / Ctrl+K Command Palette rendered via createPortal to document.body.
- * Uses native <dialog>.showModal() for top-layer promotion, inert background,
- * Esc/back-gesture dismissal, focus containment, and focus return.
+ * Uses native <dialog>.showModal() + combobox/listbox ARIA + Arrow-key scrollIntoView.
  */
 export default function CommandPalette({ open, onClose, isDark, onToggleTheme }) {
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
-  const pressedOutsideRef = useRef(false);
+  const itemRefs = useRef([]);
+  const timersRef = useRef([]);
+  const { handlePointerDown, handlePointerUp } = useDialogLightDismiss(dialogRef);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const navigate = useNavigate();
+
+  const schedule = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    timersRef.current.push(id);
+  };
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   const items = useMemo(() => {
     const go = (path) => () => {
@@ -51,7 +65,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
     const goTermux = () => {
       onClose();
       navigate('/#termux-lab');
-      setTimeout(() => {
+      schedule(() => {
         const target = document.getElementById('termux-lab');
         if (target) {
           const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +78,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
       try {
         await navigator.clipboard.writeText(PROFILE.socials.email);
         setCopiedEmail(true);
-        setTimeout(() => {
+        schedule(() => {
           setCopiedEmail(false);
           onClose();
         }, 650);
@@ -123,7 +137,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
         id: 'nav-contact',
         group: 'Pages',
         label: 'Contact',
-        hint: 'Verified GitHub, Instagram & email links',
+        hint: 'GitHub, Instagram & email links',
         keywords: 'contact email social connect',
         icon: Mail,
         action: go('/contact'),
@@ -159,7 +173,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
         action: () => {
           onClose();
           navigate('/about');
-          setTimeout(() => {
+          schedule(() => {
             const target = document.getElementById('roadmap-track');
             if (target) {
               const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -211,15 +225,12 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
   }, [items, query]);
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [query, open]);
-
-  useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (open) {
       setQuery('');
+      setActiveIndex(0);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -229,26 +240,9 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
     }
   }, [open]);
 
-  // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
-  const isOutsideDialog = (e, dialog) => {
-    const r = dialog.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-  };
-
-  const handlePointerDown = (e) => {
-    const dialog = dialogRef.current;
-    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-    pressedOutsideRef.current = isOutsideDialog(e, dialog);
-  };
-
-  const handlePointerUp = (e) => {
-    const dialog = dialogRef.current;
-    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-    if (pressedOutsideRef.current && isOutsideDialog(e, dialog)) {
-      dialog.close();
-    }
-    pressedOutsideRef.current = false;
-  };
+  useEffect(() => {
+    itemRefs.current[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex]);
 
   const handleDialogClose = () => {
     const dialog = dialogRef.current;
@@ -281,6 +275,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
       .filter((section) => section.items.length > 0);
   }, [filtered]);
 
+  const activeItem = filtered[activeIndex];
   let flatIndex = -1;
 
   return createPortal(
@@ -294,42 +289,58 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
       className="calm-dialog max-w-xl"
     >
       <div className="overflow-hidden rounded-[20px] border border-slate-900/12 bg-[#FAFAF7] shadow-2xl shadow-slate-900/25 dark:border-slate-700/80 dark:bg-[#0F172A] dark:shadow-black/65">
-        {/* Header with circular brand mark & search input */}
+        {/* Header with circular brand mark & combobox input */}
         <div className="flex items-center gap-3 border-b border-slate-900/8 px-4 py-3.5 dark:border-slate-700/60">
           <BrandMark size="sm" alt="AnkitVerse" />
           <div className="relative flex flex-1 items-center gap-2">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
+            <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
             <input
               ref={inputRef}
               type="search"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls="command-palette-list"
+              aria-activedescendant={activeItem ? `cmd-opt-${activeItem.id}` : undefined}
               autoFocus
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(0);
+              }}
               onKeyDown={handleKeyDown}
               placeholder="Jump to a page, tool, or action..."
               aria-label="Search commands"
-              className="w-full bg-transparent text-sm font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="w-full bg-transparent text-sm font-medium text-[#0F172A] placeholder:text-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close command palette"
-            className="tap-press inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/80 text-slate-600 hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:text-sky-300"
+            className="tap-press inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-900/12 bg-white/90 text-slate-700 hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] dark:border-slate-600 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:text-sky-300"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Results list */}
-        <div className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
+        <span role="status" aria-live="polite" className="sr-only">
+          {copiedEmail ? 'Email address copied to clipboard.' : `${filtered.length} commands available`}
+        </span>
+
+        {/* Results listbox */}
+        <div
+          id="command-palette-list"
+          role="listbox"
+          aria-label="Available commands"
+          className="max-h-[min(60vh,420px)] overflow-y-auto p-2"
+        >
           {grouped.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <p className="px-4 py-10 text-center text-sm text-slate-600 dark:text-slate-400">
               No matches for &ldquo;{query}&rdquo;. Try &ldquo;projects&rdquo;, &ldquo;termux&rdquo;, or &ldquo;theme&rdquo;.
             </p>
           ) : (
             grouped.map((section) => (
-              <div key={section.group} className="mb-2 last:mb-0">
+              <div key={section.group} role="group" aria-label={section.group} className="mb-2 last:mb-0">
                 <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   {section.group}
                 </p>
@@ -342,12 +353,18 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
                     return (
                       <button
                         key={item.id}
+                        id={`cmd-opt-${item.id}`}
+                        ref={(el) => {
+                          itemRefs.current[idx] = el;
+                        }}
                         type="button"
+                        role="option"
+                        aria-selected={isActive}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={item.action}
-                        className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus:outline-none ${
+                        className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--indigo)] ${
                           isActive
-                            ? 'bg-indigo-50 text-[#3730A3] ring-1 ring-indigo-500/16 dark:bg-indigo-500/20 dark:text-sky-200 dark:ring-sky-400/25'
+                            ? 'bg-indigo-50 text-[#3730A3] ring-1 ring-indigo-500/18 dark:bg-indigo-500/20 dark:text-sky-200 dark:ring-sky-400/25'
                             : 'text-[#0F172A] hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/70'
                         }`}
                       >
@@ -362,7 +379,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">{item.label}</span>
-                          <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                          <span className="block truncate text-xs text-slate-600 dark:text-slate-400">
                             {item.hint}
                           </span>
                         </span>
@@ -383,7 +400,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
         </div>
 
         {/* Footer keyboard hints */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/8 bg-white/60 px-4 py-2.5 text-[11px] text-slate-500 dark:border-slate-700/60 dark:bg-slate-900/60 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/8 bg-white/60 px-4 py-2.5 text-[11px] text-slate-600 dark:border-slate-700/60 dark:bg-slate-900/60 dark:text-slate-400">
           <span className="flex items-center gap-3">
             <span>
               <kbd className="rounded border border-slate-900/12 bg-white px-1.5 py-0.5 font-mono text-[10px] dark:border-slate-700 dark:bg-slate-800">
@@ -404,7 +421,7 @@ export default function CommandPalette({ open, onClose, isDark, onToggleTheme })
               close
             </span>
           </span>
-          <span className="font-medium text-slate-600 dark:text-slate-300">AnkitVerse Quick Jump</span>
+          <span className="font-medium text-slate-700 dark:text-slate-300">AnkitVerse Quick Jump</span>
         </div>
       </div>
     </dialog>,

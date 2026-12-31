@@ -85,21 +85,22 @@ export default function Reviews() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasValidRequestedProject, requestedProject]);
 
   useEffect(() => {
-    if (hasValidRequestedProject) {
+    if (hasValidRequestedProject && repoOptions.some((r) => r.name.toLowerCase() === requestedProject.toLowerCase())) {
       setTargetType('project');
       setFilter('project');
       const matched = repoOptions.find(
         (r) => r.name.toLowerCase() === requestedProject.toLowerCase()
       );
-      setRepoName(matched ? matched.name : requestedProject);
+      if (matched) setRepoName(matched.name);
     }
   }, [hasValidRequestedProject, requestedProject, repoOptions]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setFormError(null);
     setSubmitted(false);
 
@@ -172,8 +173,7 @@ export default function Reviews() {
         </h1>
 
         <p className="animate-fade-up-delay-2 mt-4 text-[15px] leading-[1.75] text-slate-600 sm:text-base dark:text-slate-300">
-          Share a 1–5 star rating and feedback for AnkitVerse or any public project. Auto-approval
-          is enabled, so valid reviews appear right away.
+          Share a 1–5 star rating and feedback for AnkitVerse or any public project. Reviews are reviewed before publishing to keep the feed authentic and spam-free.
         </p>
       </div>
 
@@ -181,13 +181,13 @@ export default function Reviews() {
       <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Review Submission Form */}
         <Reveal className="lg:col-span-5">
-          <TiltCard as="div" className="p-6 sm:p-8">
+          <TiltCard as="div" interactive={false} className="p-6 sm:p-8">
             <h2 className="text-xl font-semibold text-[#0F172A] dark:text-white">
               Leave a Review
             </h2>
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
               <ShieldCheck className="h-4 w-4 text-[#4F46E5] dark:text-sky-300" />
-              Auto-approved on submit; moderated via Supabase RLS.
+              Moderated before publishing to prevent spam.
             </p>
 
             {!isSupabaseConfigured && (
@@ -197,11 +197,7 @@ export default function Reviews() {
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                 <span>
-                  Supabase is not connected yet. Add your project URL and publishable key in{' '}
-                  <code className="rounded bg-amber-200/60 px-1 py-0.5 font-mono dark:bg-amber-900/50">
-                    .env
-                  </code>{' '}
-                  to enable live submissions.
+                  Reviews are temporarily offline. You can email feedback directly to ankitsahupoco@gmail.com.
                 </span>
               </div>
             )}
@@ -234,8 +230,9 @@ export default function Reviews() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={targetType === opt.value}
                       onClick={() => setTargetType(opt.value)}
-                      className={`tap-press min-h-[40px] cursor-pointer rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                      className={`tap-press min-h-[40px] cursor-pointer rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                         targetType === opt.value
                           ? 'bg-indigo-50 text-[#3730A3] ring-1 ring-indigo-500/18 dark:bg-indigo-500/20 dark:text-sky-200'
                           : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white'
@@ -260,7 +257,7 @@ export default function Reviews() {
                     value={repoName}
                     onChange={(e) => setRepoName(e.target.value)}
                     disabled={repoOptions.length === 0}
-                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100"
+                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-400/70 bg-white/90 px-4 text-base text-[#0F172A] sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100"
                   >
                     {repoOptions.length === 0 ? (
                       <option value="">Projects loading or unavailable</option>
@@ -285,11 +282,12 @@ export default function Reviews() {
                 <input
                   id="review-name"
                   type="text"
+                  autoComplete="name"
                   maxLength={60}
                   placeholder="Enter your name"
                   value={reviewerName}
                   onChange={(e) => setReviewerName(e.target.value)}
-                  className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-400/70 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -311,7 +309,7 @@ export default function Reviews() {
                     Comment
                   </label>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {comment.trim().length}/600
+                    min 5 · {comment.trim().length}/600
                   </span>
                 </div>
                 <textarea
@@ -321,7 +319,7 @@ export default function Reviews() {
                   placeholder="Write honest feedback..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  className="input-calm mt-1.5 w-full resize-y rounded-2xl border border-slate-900/12 bg-white/90 px-4 py-3 text-base leading-relaxed text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="input-calm mt-1.5 w-full resize-y rounded-2xl border border-slate-400/70 bg-white/90 px-4 py-3 text-base leading-relaxed text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -342,7 +340,7 @@ export default function Reviews() {
                 >
                   <CheckCircle2 className="animate-check-burst mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Thank you! Your review has been published and now appears in the reviews feed.
+                    Thank you! Your review has been submitted and is pending moderation.
                   </span>
                 </div>
               )}
@@ -376,8 +374,9 @@ export default function Reviews() {
                 <button
                   key={tab.key}
                   type="button"
+                  aria-pressed={filter === tab.key}
                   onClick={() => setFilter(tab.key)}
-                  className={`tap-press min-h-[36px] cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                  className={`tap-press min-h-[42px] cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                     filter === tab.key
                       ? 'bg-indigo-50 text-[#3730A3] ring-1 ring-indigo-500/18 dark:bg-indigo-500/20 dark:text-sky-200'
                       : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white'
@@ -390,7 +389,7 @@ export default function Reviews() {
           </div>
 
           {loadError && (
-            <div className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50/85 p-4 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+            <div role="alert" className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50/85 p-4 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
               {loadError}
             </div>
           )}
@@ -437,8 +436,8 @@ export default function Reviews() {
                             key={s}
                             className={`h-4 w-4 ${
                               s <= review.rating
-                                ? 'fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300'
-                                : 'text-slate-300 dark:text-slate-700'
+                                ? 'fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300'
+                                : 'text-slate-400 dark:text-slate-500'
                             }`}
                           />
                         ))}

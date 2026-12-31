@@ -1,0 +1,22 @@
+# AnkitVerse
+
+> Personal website of Ankit Sahu — a BCA 1st-year student from Haridwar, Uttarakhand, India building AI agents, Python CLI tools, and zero-dependency browser utilities straight from an Android phone (Termux & Pydroid 3).
+
+## Key Pages
+- [Home](https://ankitverse.vercel.app/): Overview, flagship builds, interactive Termux Pocket Lab, and 4-step phone-first workflow.
+- [About](https://ankitverse.vercel.app/about): Origin story, education (BCA, Motherhood University, Roorkee), active vs. learning skills, and 2026–2029 AI Engineering roadmap.
+- [Projects](https://ankitverse.vercel.app/projects): Live-synced public GitHub repositories with offline snapshot fallback, category filters, search, and community ratings.
+- [Reviews](https://ankitverse.vercel.app/reviews): Public 1–5 star ratings and comments for AnkitVerse and projects.
+- [Challenges](https://ankitverse.vercel.app/challenges): Private write-only coding/AI challenge submission form.
+- [Contact](https://ankitverse.vercel.app/contact): GitHub, Instagram, and Email links.
+
+## Flagship Public Repositories
+- [Kaiser-AI-Termux-v1](https://github.com/Ankit-Sahu-AI/Kaiser-AI-Termux-v1): 9-module Python autonomous AI agent for Android Termux featuring a Plan -> Act -> Observe loop, 4-provider cascading LLM fallback (Gemini, Groq, NVIDIA, OpenRouter), 13 built-in tools, /discover free-model lookup, /marathon 45-step mode, and persistent Markdown memory.
+- [Offline-C-Compiler](https://github.com/Ankit-Sahu-AI/Offline-C-Compiler): Single-file 418 KB zero-dependency HTML/CSS/JS offline C compiler and editor powered by JSCPP with syntax & error-line highlighting, scanf stdin, and auto-save.
+- [GitHub-Auto-Publisher](https://github.com/Ankit-Sahu-AI/GitHub-Auto-Publisher): 24.7 KB Python CLI automating README/commit generation and repository publishing via multi-model Gemini fallback and the GitHub REST API.
+- [CLI-News-and-Weather-Portal-AI-assisted](https://github.com/Ankit-Sahu-AI/CLI-News-and-Weather-Portal-AI-assisted): Terminal-based Python assistant delivering live city weather, top news headlines, and AI-summarized Wikipedia briefings.
+
+## Contact
+- GitHub: https://github.com/Ankit-Sahu-AI
+- Instagram: https://instagram.com/ankit.codecraft
+- Email: ankitsahupoco@gmail.com

@@ -1,18 +1,32 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Star } from 'lucide-react';
 
 /**
  * Accessible 1–5 star rating picker with 44×44px touch targets,
- * animated staggered spring pop, and gentle press feedback.
+ * roving tabindex + arrow-key navigation, and WCAG-safe stroke contrast.
  */
 export default function StarPicker({ value, onChange, disabled = false }) {
   const [hoverValue, setHoverValue] = useState(0);
   const [pulseId, setPulseId] = useState(0);
+  const btnRefs = useRef([]);
   const active = hoverValue || value;
 
   const handleSelect = (star) => {
     onChange(star);
     setPulseId((n) => n + 1);
+  };
+
+  const handleKeyDown = (e, star) => {
+    let next = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(5, star + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(1, star - 1);
+    else if (e.key === 'Home') next = 1;
+    else if (e.key === 'End') next = 5;
+    if (next !== null) {
+      e.preventDefault();
+      handleSelect(next);
+      btnRefs.current[next - 1]?.focus();
+    }
   };
 
   return (
@@ -25,19 +39,25 @@ export default function StarPicker({ value, onChange, disabled = false }) {
       {[1, 2, 3, 4, 5].map((star) => {
         const filled = star <= active;
         const selected = star <= value;
+        const isTabStop = value > 0 ? value === star : star === 1;
         return (
           <button
             key={star}
+            ref={(el) => {
+              btnRefs.current[star - 1] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={value === star}
             aria-label={`${star} star${star === 1 ? '' : 's'}`}
+            tabIndex={isTabStop ? 0 : -1}
             disabled={disabled}
             onMouseEnter={() => setHoverValue(star)}
             onClick={() => handleSelect(star)}
-            className={`tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-50 ${
+            onKeyDown={(e) => handleKeyDown(e, star)}
+            className={`tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] disabled:cursor-not-allowed disabled:opacity-50 ${
               filled
-                ? 'bg-amber-400/12 dark:bg-amber-300/10'
+                ? 'bg-amber-400/15 dark:bg-amber-300/12'
                 : 'hover:bg-indigo-50 dark:hover:bg-slate-800'
             }`}
           >
@@ -46,10 +66,10 @@ export default function StarPicker({ value, onChange, disabled = false }) {
               style={selected && pulseId > 0 ? { animationDelay: `${(star - 1) * 35}ms` } : undefined}
               className={`h-6 w-6 transition-transform duration-150 ${
                 filled
-                  ? `fill-amber-400 text-amber-500 dark:fill-amber-300 dark:text-amber-300 ${
+                  ? `fill-amber-400 text-amber-700 dark:fill-amber-300 dark:text-amber-300 ${
                       selected && pulseId > 0 ? 'animate-star-pop' : 'scale-105'
                     }`
-                  : 'text-slate-300 dark:text-slate-600'
+                  : 'text-slate-400 dark:text-slate-500'
               }`}
             />
           </button>

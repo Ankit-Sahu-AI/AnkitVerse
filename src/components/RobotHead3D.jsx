@@ -9,13 +9,13 @@ import * as THREE from 'three';
  * - Mobile-first: pixel ratio capped at 2, pauses when tab is hidden
  * - Respects prefers-reduced-motion
  */
-function FallbackOrb({ onTap, isHappy }) {
+export function FallbackOrb({ onTap, isHappy }) {
   return (
     <button
       type="button"
       onClick={onTap}
       aria-label="Tap friendly AI robot to say hi"
-      className="flex h-full w-full cursor-pointer items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-full"
+      className="flex h-full w-full cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)]"
     >
       <div
         className={`relative h-48 w-48 sm:h-64 sm:w-64 transition-transform duration-300 ${
@@ -434,17 +434,35 @@ export default function RobotHead3D({ isDark = false }) {
       rafId = requestAnimationFrame(animate);
     };
 
-    const handleVisibility = () => {
-      if (document.hidden) {
+    let isInViewport = true;
+    const syncPauseState = () => {
+      if (document.hidden || !isInViewport) {
         isPaused = true;
-        if (rafId !== null) cancelAnimationFrame(rafId);
-      } else if (!prefersReducedMotion) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (!prefersReducedMotion && isPaused) {
         isPaused = false;
         clock.getDelta();
         rafId = requestAnimationFrame(animate);
       }
     };
+
+    const handleVisibility = syncPauseState;
     document.addEventListener('visibilitychange', handleVisibility);
+
+    const visibilityObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isInViewport = entries.some((entry) => entry.isIntersecting);
+              syncPauseState();
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    visibilityObserver?.observe(container);
 
     head.rotation.set(-0.04, -0.18, 0);
     renderFrame();
@@ -455,6 +473,7 @@ export default function RobotHead3D({ isDark = false }) {
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', handleVisibility);
+      visibilityObserver?.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('touchmove', handleTouchMove);
@@ -490,20 +509,13 @@ export default function RobotHead3D({ isDark = false }) {
   }
 
   return (
-    <div
+    <button
       ref={containerRef}
-      role="button"
-      tabIndex={0}
+      type="button"
       aria-label="Friendly AI robot — tap or press Enter for a happy wave"
       onClick={triggerReaction}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          triggerReaction();
-        }
-      }}
       style={{ touchAction: 'manipulation' }}
-      className="h-full w-full cursor-pointer select-none rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+      className="block h-full w-full cursor-pointer select-none rounded-full border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)]"
     />
   );
 }

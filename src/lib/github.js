@@ -68,7 +68,8 @@ export const VERIFIED_REPO_SNAPSHOT = [
   {
     id: 'snap-cli-news-weather',
     name: 'CLI-News-and-Weather-Portal-AI-assisted',
-    description: 'Description coming soon',
+    description:
+      'Terminal-based Python assistant delivering live city weather, top news headlines, and AI-summarized Wikipedia briefings.',
     htmlUrl: 'https://github.com/Ankit-Sahu-AI/CLI-News-and-Weather-Portal-AI-assisted',
     homepage: null,
     language: 'Python',
@@ -79,7 +80,8 @@ export const VERIFIED_REPO_SNAPSHOT = [
   {
     id: 'snap-python-practice-hub',
     name: 'Python-Practice-Hub',
-    description: 'Description coming soon',
+    description:
+      'Structured collection of Python exercises and foundational scripts built while learning core programming concepts.',
     htmlUrl: 'https://github.com/Ankit-Sahu-AI/Python-Practice-Hub',
     homepage: null,
     language: 'Python',
@@ -125,13 +127,13 @@ export const VERIFIED_REPO_SNAPSHOT = [
     id: 'snap-ankitverse',
     name: 'AnkitVerse',
     description:
-      'Personal website of Ankit Sahu, a BCA 1st-year student building Python CLI tools and AI workflows.',
+      'Canonical source for AnkitVerse — personal website of Ankit Sahu (Calm Intelligence design).',
     htmlUrl: 'https://github.com/Ankit-Sahu-AI/AnkitVerse',
-    homepage: null,
+    homepage: 'https://ankitverse.vercel.app',
     language: 'JavaScript',
     topics: [],
-    githubStars: 0,
-    updatedAt: '2026-12-25T08:35:12Z',
+    githubStars: 1,
+    updatedAt: '2026-12-29T12:13:51Z',
   },
 ];
 
@@ -216,7 +218,9 @@ export function sortReposByWeightedRating(repos, ratingsByRepo = {}) {
 function isSafeHttpUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
-    const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+    const candidate = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    const parsed = new URL(candidate);
+    if (parsed.username || parsed.password) return false;
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
   } catch {
     return false;
@@ -227,8 +231,29 @@ function normalizeUrl(url) {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  const candidate = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   return isSafeHttpUrl(candidate) ? candidate : null;
+}
+
+const SNAPSHOT_DESC_MAP = new Map(
+  VERIFIED_REPO_SNAPSHOT.map((r) => [r.name.toLowerCase(), r.description])
+);
+
+function sanitizeRepoList(list) {
+  return list
+    .filter((repo) => repo && typeof repo.name === 'string' && isSafeHttpUrl(repo.htmlUrl))
+    .map((repo) => ({
+      ...repo,
+      htmlUrl: normalizeUrl(repo.htmlUrl),
+      homepage: normalizeUrl(repo.homepage),
+      topics: Array.isArray(repo.topics) ? repo.topics.filter((t) => typeof t === 'string') : [],
+      description:
+        repo.description && repo.description !== 'Description coming soon'
+          ? repo.description
+          : SNAPSHOT_DESC_MAP.get(repo.name.toLowerCase()) || 'Public GitHub repository.',
+    }))
+    .filter((repo) => repo.htmlUrl !== null);
 }
 
 function readCache() {
@@ -240,7 +265,7 @@ function readCache() {
     if (!parsed || !Array.isArray(parsed.repos) || typeof parsed.fetchedAt !== 'number') {
       return null;
     }
-    return parsed;
+    return { ...parsed, repos: sanitizeRepoList(parsed.repos) };
   } catch {
     return null;
   }
@@ -263,15 +288,10 @@ function formatResetTime(resetHeader) {
 
 /**
  * Fetches all public GitHub repositories for Ankit-Sahu-AI with NO PAT / NO secret keys.
- * - Excludes "Ankit-Sahu-AI" and "ankit-portfolio"
- * - Skips forks and archived repositories
- * - Uses only exact links returned by the GitHub API (never guesses URLs)
- * - Caches results in localStorage (15 min TTL)
- * - Falls back gracefully to stale cache, then to verified GitHub snapshot
  */
 export async function fetchPublicRepos({ forceRefresh = false } = {}) {
   const cached = readCache();
-  const isCacheFresh = cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS;
+  const isCacheFresh = cached && cached.repos.length > 0 && Date.now() - cached.fetchedAt < CACHE_TTL_MS;
 
   if (isCacheFresh && !forceRefresh) {
     return {
@@ -284,11 +304,15 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
     };
   }
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
   try {
     const response = await fetch(GITHUB_REPOS_URL, {
       headers: {
         Accept: 'application/vnd.github+json',
       },
+      signal: controller?.signal,
     });
 
     const remaining = response.headers.get('x-ratelimit-remaining');
@@ -310,7 +334,7 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
         error:
           source === 'stale-cache'
             ? `GitHub rate limit reached. Showing cached projects${resetTime ? ` (resets around ${resetTime})` : ''}.`
-            : `GitHub rate limit reached. Showing a verified repository snapshot${resetTime ? ` (live API resets around ${resetTime})` : ''}.`,
+            : `GitHub rate limit reached. Showing an offline snapshot${resetTime ? ` (live API resets around ${resetTime})` : ''}.`,
       };
     }
 
@@ -336,11 +360,16 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
         return {
           id: repo.id,
           name: repo.name,
-          description: rawDesc || 'Description coming soon',
-          htmlUrl: isSafeHttpUrl(repo.html_url) ? repo.html_url : null,
+          description:
+            rawDesc ||
+            SNAPSHOT_DESC_MAP.get(String(repo.name || '').toLowerCase()) ||
+            'Public GitHub repository.',
+          htmlUrl: normalizeUrl(repo.html_url),
           homepage: normalizeUrl(repo.homepage),
           language: repo.language || null,
-          topics: Array.isArray(repo.topics) ? repo.topics : [],
+          topics: Array.isArray(repo.topics)
+            ? repo.topics.filter((t) => typeof t === 'string')
+            : [],
           githubStars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
           updatedAt: repo.updated_at || null,
         };
@@ -372,8 +401,10 @@ export async function fetchPublicRepos({ forceRefresh = false } = {}) {
       error:
         source === 'stale-cache'
           ? 'Could not reach GitHub right now. Showing your cached projects.'
-          : 'Could not reach GitHub live API right now. Showing a verified repository snapshot.',
+          : 'Could not reach GitHub right now. Showing an offline snapshot.',
     };
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
 }
 

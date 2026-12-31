@@ -50,6 +50,7 @@ export default function Challenges() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
 
     // Honeypot trap
@@ -111,13 +112,12 @@ export default function Challenges() {
         </h1>
 
         <p className="animate-fade-up-delay-2 mt-4 text-[15px] leading-[1.75] text-slate-600 sm:text-base dark:text-slate-300">
-          Got a Python CLI idea, automation problem, or beginner-friendly AI workflow you want me to
-          try building? Send it over privately.
+          Have a Python CLI problem, automation bottleneck, or AI workflow idea? Send the spec privately — I review every submission and build strong fits.
         </p>
       </div>
 
       <Reveal className="mt-10">
-        <TiltCard as="div" className="p-6 sm:p-10">
+        <TiltCard as="div" interactive={false} className="p-6 sm:p-10">
           {/* Explicit privacy guarantee */}
           <div className="flex items-start gap-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/70 p-4 text-sm text-[#3730A3] dark:border-indigo-400/25 dark:bg-indigo-500/12 dark:text-sky-200">
             <Lock className="mt-0.5 h-5 w-5 shrink-0" />
@@ -135,11 +135,7 @@ export default function Challenges() {
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
               <span>
-                Supabase is not connected yet. Add your project URL and publishable key in{' '}
-                <code className="rounded bg-amber-200/60 px-1 py-0.5 font-mono dark:bg-amber-900/50">
-                  .env
-                </code>{' '}
-                to enable live challenge submissions.
+                Challenge submissions are temporarily offline. Email your idea directly to ankitsahupoco@gmail.com.
               </span>
             </div>
           )}
@@ -190,9 +186,9 @@ export default function Challenges() {
                         key={chip.label}
                         type="button"
                         onClick={() => applyStarterChip(chip)}
-                        className={`tap-press inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                        className={`tap-press inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                           active
-                            ? 'bg-[#4F46E5] text-white shadow-xs dark:bg-indigo-500'
+                            ? 'bg-[#4F46E5] text-white shadow-xs dark:bg-[#4F46E5]'
                             : 'border border-indigo-200/80 bg-white/90 text-[#3730A3] hover:border-indigo-400 hover:bg-indigo-50/80 dark:border-indigo-400/25 dark:bg-slate-900/80 dark:text-sky-200 dark:hover:border-sky-400/50 dark:hover:bg-indigo-500/20'
                         }`}
                       >
@@ -215,11 +211,12 @@ export default function Challenges() {
                   <input
                     id="challenge-name"
                     type="text"
+                    autoComplete="name"
                     maxLength={60}
                     placeholder="Enter your name"
                     value={visitorName}
                     onChange={(e) => setVisitorName(e.target.value)}
-                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-400/70 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
 
@@ -237,7 +234,7 @@ export default function Challenges() {
                     placeholder="you@example.com or @handle"
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
-                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                    className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-400/70 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -259,7 +256,7 @@ export default function Challenges() {
                     setTaskTitle(e.target.value);
                     if (selectedChip) setSelectedChip(null);
                   }}
-                  className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-900/12 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="input-calm mt-1.5 min-h-[46px] w-full rounded-2xl border border-slate-400/70 bg-white/90 px-4 text-base text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -272,7 +269,7 @@ export default function Challenges() {
                     Task Details
                   </label>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {taskDetails.trim().length}/1500
+                    min 10 · {taskDetails.trim().length}/1500
                   </span>
                 </div>
                 <textarea
@@ -285,7 +282,7 @@ export default function Challenges() {
                     setTaskDetails(e.target.value);
                     if (selectedChip) setSelectedChip(null);
                   }}
-                  className="input-calm mt-1.5 w-full resize-y rounded-2xl border border-slate-900/12 bg-white/90 px-4 py-3 text-base leading-relaxed text-[#0F172A] placeholder:text-slate-400 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="input-calm mt-1.5 w-full resize-y rounded-2xl border border-slate-400/70 bg-white/90 px-4 py-3 text-base leading-relaxed text-[#0F172A] placeholder:text-slate-500 sm:text-sm dark:border-slate-500/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 

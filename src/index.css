@@ -76,6 +76,60 @@
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 20%, transparent 100%);
 }
 
+/* Spotlight carousel slide & progress hairline */
+@keyframes slideEnterRight {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slideEnterLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sliderProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.slide-enter-right {
+  animation: slideEnterRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-enter-left {
+  animation: slideEnterLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slider-progress-bar {
+  animation-name: sliderProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-enter-right,
+  .slide-enter-left,
+  .slider-progress-bar {
+    animation: none !important;
+  }
+}
+
 /* Soft airy ambient backdrop — calm intelligence, no neon */
 .ambient-backdrop {
   background:

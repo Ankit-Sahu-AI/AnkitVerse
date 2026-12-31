@@ -386,7 +386,8 @@ export default function Projects() {
             <span className="font-semibold text-[#0F172A] dark:text-white">
               {PROFILE.githubUsername}
             </span>{' '}
-            Live-synced from GitHub with category filters, instant search, and community ratings.
+            Live-synced from GitHub and automatically ranked Top → Low by complexity, community
+            ratings, stars, and completeness.
           </p>
         </div>
 
@@ -568,12 +569,23 @@ export default function Projects() {
                   {/* Top badge row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      {isFeatured && (
-                        <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-[#3730A3] dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-sky-200">
-                          <span className="status-dot" aria-hidden="true" />
-                          Featured
-                        </span>
-                      )}
+                      <span
+                        title={
+                          repo.rankBreakdown
+                            ? `Rank Score ${repo.rankScore}/100 — Complexity ${repo.rankBreakdown.complexity}, Rating ${repo.rankBreakdown.rating}, Stars ${repo.rankBreakdown.stars}, Completeness ${repo.rankBreakdown.completeness}`
+                            : 'Ranked by engineering & community score'
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold ${
+                          repo.rankPosition === 1
+                            ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/25'
+                            : 'border border-indigo-200/80 bg-indigo-50/90 text-[#3730A3] dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-sky-200'
+                        }`}
+                      >
+                        #{repo.rankPosition || idx + 1}
+                        {typeof repo.rankScore === 'number' && (
+                          <span className="opacity-85">· {repo.rankScore}</span>
+                        )}
+                      </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/8 bg-white/80 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700/60 dark:bg-slate-800/70 dark:text-slate-200">
                         {repoCategory}
                       </span>

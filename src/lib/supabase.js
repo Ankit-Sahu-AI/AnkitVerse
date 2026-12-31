@@ -1,10 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
+const rawSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
+const supabaseUrl = /^https:\/\//i.test(rawSupabaseUrl) ? rawSupabaseUrl : '';
 const supabasePublicKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
   '';
+
+if (import.meta.env.DEV && /sb_secret_|service_role/i.test(supabasePublicKey)) {
+  console.warn('[Supabase] Never expose a secret/service_role key in frontend code.');
+}
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublicKey);
 
@@ -19,24 +24,32 @@ export const supabase = isSupabaseConfigured
   : null;
 
 function formatSupabaseError(context, error, fallbackMessage) {
-  console.error(`[Supabase:${context}]`, error);
+  if (import.meta.env.DEV) {
+    console.error(`[Supabase:${context}]`, error);
+  }
   const code = error?.code;
   const message = String(error?.message || '');
 
   if (code === 'PGRST205' || code === '42P01') {
-    return 'Database tables are not set up yet. Please run supabase/schema.sql in Supabase SQL Editor.';
+    return import.meta.env.DEV
+      ? 'Database tables are not set up yet. Please run supabase/schema.sql in Supabase SQL Editor.'
+      : 'This feature is temporarily unavailable. Please try again later.';
   }
   if (code === '42501') {
-    return 'Permission denied by database security policy (RLS). Please check supabase/schema.sql.';
+    return import.meta.env.DEV
+      ? 'Permission denied by database security policy (RLS). Please check supabase/schema.sql.'
+      : 'Could not complete your request right now. Please try again later.';
   }
   if (code === '23514') {
     return 'Some fields did not meet validation rules. Please check your inputs and try again.';
   }
   if (/invalid api key|jwt/i.test(message)) {
-    return 'Invalid Supabase API key. Please check VITE_SUPABASE_PUBLISHABLE_KEY.';
+    return import.meta.env.DEV
+      ? 'Invalid Supabase API key. Please check VITE_SUPABASE_PUBLISHABLE_KEY.'
+      : 'Submissions are temporarily offline. Please try again later.';
   }
   if (/failed to fetch|networkerror/i.test(message)) {
-    return 'Could not reach Supabase right now. Please check your internet connection and try again.';
+    return 'Could not reach the server right now. Please check your internet connection and try again.';
   }
   return fallbackMessage;
 }
@@ -141,12 +154,12 @@ export async function fetchApprovedProjectComments() {
 }
 
 /**
- * Submit a new review (auto-approved by DB default + RLS policy).
+ * Submit a new review (stored pending moderation under RLS default is_approved = false).
  * IMPORTANT: Never chain .select() after .insert() under strict column grants.
  */
 export async function submitReview({ targetType, repoName, reviewerName, rating, comment }) {
   if (!supabase) {
-    return { ok: false, error: 'Database is not connected yet. Add Supabase keys in .env first.' };
+    return { ok: false, error: 'Reviews are temporarily offline. Please try again later.' };
   }
 
   const payload = {
@@ -179,7 +192,7 @@ export async function submitReview({ targetType, repoName, reviewerName, rating,
  */
 export async function submitChallenge({ visitorName, contactInfo, taskTitle, taskDetails }) {
   if (!supabase) {
-    return { ok: false, error: 'Database is not connected yet. Add Supabase keys in .env first.' };
+    return { ok: false, error: 'Challenge submissions are temporarily offline. Please try again later.' };
   }
 
   const payload = {

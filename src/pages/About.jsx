@@ -72,7 +72,7 @@ export default function About() {
           </h1>
 
           <p className="animate-fade-up-delay-2 mt-3 text-base leading-[1.78] text-slate-600 sm:text-lg dark:text-slate-300">
-            {PROFILE.intro}
+            {PROFILE.aboutIntro}
           </p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function About() {
           </div>
 
           <div
-            role="tablist"
+            role="group"
             aria-label="Filter skills view"
             className="inline-flex self-start rounded-full border border-slate-900/8 bg-white/85 p-1 backdrop-blur-md sm:self-auto dark:border-slate-700/60 dark:bg-slate-900/75"
           >
@@ -134,12 +134,11 @@ export default function About() {
                 <button
                   key={mode.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setSkillMode(mode.id)}
-                  className={`tap-press min-h-[38px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                  className={`tap-press min-h-[42px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                     active
-                      ? 'bg-[#4F46E5] text-white shadow-xs dark:bg-indigo-500'
+                      ? 'bg-[#4F46E5] text-white shadow-xs dark:bg-[#4F46E5]'
                       : 'text-slate-600 hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
@@ -267,7 +266,7 @@ export default function About() {
             type="button"
             aria-expanded={allExpanded}
             onClick={toggleAllPhases}
-            className="tap-press inline-flex min-h-[40px] cursor-pointer items-center self-start rounded-full border border-slate-900/10 bg-white/85 px-4 text-xs font-semibold text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:self-auto dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
+            className="tap-press inline-flex min-h-[42px] cursor-pointer items-center self-start rounded-full border border-slate-900/10 bg-white/85 px-4 text-xs font-semibold text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] sm:self-auto dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
           >
             {allExpanded ? 'Collapse all' : 'Expand all'}
           </button>
@@ -284,7 +283,7 @@ export default function About() {
                 onToggle={(e) => handlePhaseToggle(step.phase, e.currentTarget.open)}
                 className="roadmap-item glass-card overflow-hidden transition-colors hover:border-indigo-300/60 dark:hover:border-sky-400/35"
               >
-                <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-6 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4F46E5] sm:px-7">
+                <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-6 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--indigo)] sm:px-7">
                   <div className="flex min-w-0 items-center gap-3.5">
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${

@@ -3,40 +3,107 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AnkitVerse — Ankit Sahu | Aspiring AI Engineer</title>
+    <title>AnkitVerse — Ankit Sahu | AI Agents &amp; Python Tools</title>
     <meta
       name="description"
-      content="AnkitVerse is the personal website of Ankit Sahu — a BCA 1st-year student from Haridwar building Python CLI tools and AI workflows from an Android phone."
+      content="AnkitVerse is the personal website of Ankit Sahu — a BCA 1st-year student from Haridwar, India building multi-provider AI agents, Python CLI tools, and zero-dependency browser utilities from Android."
     />
     <meta name="theme-color" content="#fafaf7" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ankitverse.vercel.app/" />
 
-    <!-- Circular brand icons & Open Graph preview -->
+    <!-- Circular brand icons & PWA manifest -->
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AnkitVerse" />
-    <meta property="og:title" content="AnkitVerse — Ankit Sahu | Aspiring AI Engineer" />
+    <meta property="og:url" content="https://ankitverse.vercel.app/" />
+    <meta property="og:title" content="AnkitVerse — Ankit Sahu | AI Agents &amp; Python Tools" />
     <meta
       property="og:description"
-      content="BCA 1st-year student from Haridwar building Python CLI tools and AI workflows straight from an Android phone."
+      content="1st-year BCA student from Haridwar, India shipping multi-provider LLM agents (13 tools, 4-provider fallback) and Python CLI tools straight from Android (Termux)."
     />
-    <meta property="og:image" content="https://ankitverse.vercel.app/logo-512.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="AnkitVerse — Ankit Sahu" />
+    <meta property="og:image" content="https://ankitverse.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AnkitVerse — Ankit Sahu, building AI agents and Python tools from Android" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AnkitVerse — Ankit Sahu | AI Agents &amp; Python Tools" />
     <meta
       name="twitter:description"
-      content="Python CLI tools, Termux Pocket Lab & AI workflows built phone-first from Haridwar."
+      content="Multi-provider LLM agents, Termux Pocket Lab &amp; Python CLI tools built phone-first from Haridwar, India."
     />
-    <meta name="twitter:image" content="https://ankitverse.vercel.app/logo-512.png" />
+    <meta name="twitter:image" content="https://ankitverse.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="AnkitVerse — Ankit Sahu, building AI agents and Python tools from Android" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ankitverse.vercel.app/#website",
+            "url": "https://ankitverse.vercel.app/",
+            "name": "AnkitVerse",
+            "description": "Personal website of Ankit Sahu — AI agents, Python CLI tools, Termux workflows, and a 2026–2029 AI Engineering roadmap.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://ankitverse.vercel.app/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://ankitverse.vercel.app/#profilepage",
+            "url": "https://ankitverse.vercel.app/",
+            "name": "AnkitVerse — Ankit Sahu",
+            "mainEntity": { "@id": "https://ankitverse.vercel.app/#person" },
+            "isPartOf": { "@id": "https://ankitverse.vercel.app/#website" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://ankitverse.vercel.app/#person",
+            "name": "Ankit Sahu",
+            "alternateName": "Ankit-Sahu-AI",
+            "url": "https://ankitverse.vercel.app/",
+            "image": "https://ankitverse.vercel.app/logo-512.png",
+            "jobTitle": "Aspiring AI Engineer & BCA Student",
+            "homeLocation": {
+              "@type": "Place",
+              "name": "Haridwar, Uttarakhand, India"
+            },
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Motherhood University, Roorkee"
+            },
+            "knowsAbout": [
+              "Python",
+              "AI Agents",
+              "CLI Tools",
+              "Termux",
+              "Prompt Engineering",
+              "LLM APIs",
+              "C Language"
+            ],
+            "sameAs": [
+              "https://github.com/Ankit-Sahu-AI",
+              "https://instagram.com/ankit.codecraft"
+            ]
+          }
+        ]
+      }
+    </script>
+
     <script>
       // Apply saved theme before first paint (defaults to light theme)
       (function () {
@@ -53,6 +120,19 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;line-height:1.6;">
+        <h1>AnkitVerse — Ankit Sahu</h1>
+        <p>1st-year BCA student from Haridwar, India building multi-provider AI agents, Python CLI tools, and zero-dependency browser utilities straight from Android (Termux &amp; Pydroid 3).</p>
+        <h2>Featured Public Projects</h2>
+        <ul>
+          <li><a href="https://github.com/Ankit-Sahu-AI/Kaiser-AI-Termux-v1">Kaiser-AI-Termux-v1</a> — 9-module Python autonomous AI agent for Android Termux with 4-provider LLM fallback (Gemini, Groq, NVIDIA, OpenRouter), 13 tools, and persistent Markdown memory.</li>
+          <li><a href="https://github.com/Ankit-Sahu-AI/Offline-C-Compiler">Offline-C-Compiler</a> — Single-file 418 KB zero-dependency offline C compiler and editor powered by JSCPP.</li>
+          <li><a href="https://github.com/Ankit-Sahu-AI/GitHub-Auto-Publisher">GitHub-Auto-Publisher</a> — Python CLI automating README/commit generation and repo publishing via Gemini API and GitHub REST API.</li>
+        </ul>
+        <p>Links: <a href="https://github.com/Ankit-Sahu-AI">GitHub</a> · <a href="https://instagram.com/ankit.codecraft">Instagram</a> · <a href="mailto:ankitsahupoco@gmail.com">Email</a> · <a href="/llms.txt">llms.txt</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

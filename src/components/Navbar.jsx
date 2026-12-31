@@ -10,11 +10,26 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
   const [pillStyle, setPillStyle] = useState({ x: 0, width: 0, visible: false });
   const navRef = useRef(null);
   const linkRefs = useRef({});
+  const menuBtnRef = useRef(null);
   const location = useLocation();
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || '');
+  const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -60,10 +75,10 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
       }`}
     >
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand — circular logo + Space Grotesk wordmark, minimum 44px tap target */}
+        {/* Brand inside frosted pill so text never loses contrast over dark terminal or scrolled cards */}
         <Link
           to="/"
-          className="tap-press group inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+          className="tap-press group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-slate-900/8 bg-white/88 pl-1.5 pr-3.5 shadow-xs backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] dark:border-slate-700/70 dark:bg-slate-900/82"
         >
           <BrandMark
             size="md"
@@ -74,8 +89,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
             style={{ fontFamily: "'Space Grotesk', 'Inter', sans-serif" }}
             className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-slate-100"
           >
-            {PROFILE.brand.slice(0, 5)}
-            <span className="brand-gradient-text">{PROFILE.brand.slice(5)}</span>
+            Ankit<span className="brand-gradient-text">Verse</span>
           </span>
         </Link>
 
@@ -83,7 +97,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
         <nav
           ref={navRef}
           aria-label="Main navigation"
-          className="relative hidden items-center gap-1 rounded-full border border-slate-900/8 bg-white/78 p-1 backdrop-blur-md md:flex dark:border-slate-700/60 dark:bg-slate-900/72"
+          className="relative hidden items-center gap-1 rounded-full border border-slate-900/8 bg-white/84 p-1 backdrop-blur-md md:flex dark:border-slate-700/60 dark:bg-slate-900/78"
         >
           <span
             aria-hidden="true"
@@ -103,7 +117,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
                 if (el) linkRefs.current[item.to] = el;
               }}
               className={({ isActive }) =>
-                `tap-press relative z-10 inline-flex min-h-[38px] items-center rounded-full px-4 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                `tap-press relative z-10 inline-flex min-h-[40px] items-center rounded-full px-4 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                   isActive
                     ? 'text-[#3730A3] dark:text-sky-200'
                     : 'text-slate-700 hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
@@ -121,12 +135,12 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
             type="button"
             onClick={onOpenPalette}
             aria-label="Open command palette"
-            title="Quick jump (⌘K)"
-            className="tap-press inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-900/10 bg-white/85 px-0 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:w-auto sm:px-3.5 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
+            title={`Quick jump (${shortcutLabel})`}
+            className="tap-press inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-900/10 bg-white/90 px-0 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] sm:w-auto sm:px-3.5 dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
           >
             <Search className="h-[17px] w-[17px]" />
             <kbd className="hidden rounded-md border border-slate-900/10 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              ⌘K
+              {shortcutLabel}
             </kbd>
           </button>
 
@@ -135,17 +149,19 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Light mode' : 'Dark mode'}
-            className="tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/85 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
+            className="tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/90 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
           >
             {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
 
           <button
+            ref={menuBtnRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/85 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] md:hidden dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200"
+            aria-controls="mobile-nav-drawer"
+            className="tap-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-900/10 bg-white/90 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] md:hidden dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -154,7 +170,10 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
 
       {/* Mobile navigation drawer — generous 48px rows */}
       {menuOpen && (
-        <div className="animate-fade-up border-t border-slate-900/8 bg-[#FAFAF7]/96 px-4 py-4 backdrop-blur-xl md:hidden dark:border-slate-800 dark:bg-slate-950/96">
+        <div
+          id="mobile-nav-drawer"
+          className="animate-fade-up border-t border-slate-900/8 bg-[#FAFAF7]/98 px-4 py-4 backdrop-blur-xl md:hidden dark:border-slate-800 dark:bg-slate-950/98"
+        >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -162,7 +181,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `tap-press flex min-h-[48px] items-center rounded-[14px] px-4 text-[15px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+                  `tap-press flex min-h-[48px] items-center rounded-[14px] px-4 text-[15px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                     isActive
                       ? 'bg-indigo-50 text-[#3730A3] ring-1 ring-indigo-500/15 dark:bg-indigo-500/20 dark:text-sky-200'
                       : 'text-[#0F172A] hover:bg-slate-200/50 dark:text-slate-200 dark:hover:bg-slate-900'

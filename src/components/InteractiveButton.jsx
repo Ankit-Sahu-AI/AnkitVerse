@@ -71,7 +71,7 @@ export default function InteractiveButton({
       ? 'btn-primary-soft ripple-light'
       : 'btn-secondary-soft ripple-indigo';
 
-  const sharedClasses = `magnetic-btn relative inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF7] dark:focus-visible:ring-offset-[#0B1120] ${variantClass} ${className}`;
+  const sharedClasses = `magnetic-btn relative inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF7] dark:focus-visible:ring-offset-[#0B1120] ${variantClass} ${className}`;
 
   const content = (
     <>

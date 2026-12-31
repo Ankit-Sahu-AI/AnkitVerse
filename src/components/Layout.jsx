@@ -5,10 +5,13 @@ import Footer from './Footer.jsx';
 import ScrollProgress from './ScrollProgress.jsx';
 import BackToTop from './BackToTop.jsx';
 import CommandPalette from './CommandPalette.jsx';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 export default function Layout({ isDark, onToggleTheme }) {
   const location = useLocation();
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  usePageMeta(location.pathname);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -33,7 +36,14 @@ export default function Layout({ isDark, onToggleTheme }) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[#4F46E5] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--indigo)] focus:ring-offset-2"
+      >
+        Skip to main content
+      </a>
+
       <ScrollProgress />
 
       {/* Soft ambient background wash */}
@@ -45,7 +55,7 @@ export default function Layout({ isDark, onToggleTheme }) {
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
-      <main className="relative z-10 flex-1">
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 focus:outline-none">
         <div key={location.pathname} className="page-enter">
           <Outlet />
         </div>

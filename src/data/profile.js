@@ -7,15 +7,18 @@
 export const PROFILE = {
   brand: 'AnkitVerse',
   name: 'Ankit Sahu',
-  location: 'Haridwar',
-  badge: 'Haridwar • BCA 1st Year',
+  location: 'Haridwar, Uttarakhand, India',
+  badge: "Haridwar, India • BCA ’29 • Open to Collab",
+  heroHeadline: 'Building AI Agents & Python Tools from Android',
   tagline:
-    'BCA 1st-year student building Python CLI tools & AI workflows straight from my Android phone.',
+    '1st-year BCA student shipping multi-provider LLM agents, Python CLI utilities, and zero-dependency browser tools — phone-first on Android (Termux).',
   intro:
-    'I am Ankit Sahu, a first-year BCA student from Haridwar focused on Python foundations, AI automation, and LLM tools. Without a laptop right now, I build real CLI projects on my smartphone using Termux and Pydroid 3 while following a self-directed 2026–2029 AI Engineering roadmap.',
+    'No laptop, no excuses: I build and ship modular Python & LLM workflows directly from Termux, including a 13-tool autonomous agent with 4-provider API fallback.',
+  aboutIntro:
+    'My path into AI engineering started with constraints. Without a laptop in my first year of BCA, I turned my Android phone into a full Linux-like dev environment with Termux and Pydroid 3. That limitation forced me to write lightweight, modular, dependency-lean code — from single-file browser compilers to resilient LLM agents designed to keep running on flaky mobile networks.',
   goalTitle: 'Long-Term Goal',
   goal:
-    'Become an AI Engineer / LLM Engineer and crack a role at top tech companies such as Google, Amazon, or Microsoft.',
+    'Grow into an AI / LLM Engineer shipping reliable, evaluated agent systems — aiming to contribute to applied AI teams at companies like Google, Amazon, or Microsoft.',
   roadmapSpan: '2026–2029',
   githubUsername: 'Ankit-Sahu-AI',
   socials: {
@@ -32,12 +35,12 @@ export const PROFILE = {
     {
       title: 'AI & LLM Tools',
       description:
-        'Exploring prompt engineering and LLM APIs including Gemini, Groq, and OpenRouter.',
+        'Exploring prompt engineering and LLM APIs including Gemini, Groq, NVIDIA, and OpenRouter.',
     },
     {
       title: '2026–2029 Roadmap',
       description:
-        'Building step by step from BCA foundations toward AI and LLM engineering.',
+        'Building step by step from BCA foundations toward reliable AI and LLM engineering.',
     },
   ],
   workflowSteps: [
@@ -68,12 +71,12 @@ export const PROFILE = {
       label: 'Flagship Agent Framework',
       language: 'Python',
       summary:
-        'A modular, zero-crash autonomous AI agent framework built for Android Termux with multi-provider fallback and persistent memory.',
+        'Problem: mobile devs lack a lightweight AI agent resilient to API rate limits. Built a 9-module Python Plan → Act → Observe orchestrator in Termux with 4-provider cascading fallback and persistent Markdown memory.',
       verifiedPoints: [
-        'Persistent memory across sessions',
-        'Multi-provider LLM fallback',
-        'File ops, shell execution, Python runner & web server tools',
-        'Termux battery, notifications, clipboard & TTS integration',
+        '4-provider LLM fallback (Gemini → Groq → NVIDIA → OpenRouter)',
+        '13 built-in tools: files, shell, Python runner & local server',
+        '/discover free-model lookup & /marathon 45-step build mode',
+        'Termux:API battery, TTS, clipboard & getpass() safe keys',
       ],
       htmlUrl: 'https://github.com/Ankit-Sahu-AI/Kaiser-AI-Termux-v1',
       featured: true,
@@ -83,7 +86,7 @@ export const PROFILE = {
       label: 'AI Automation Utility',
       language: 'Python',
       summary:
-        'A Python utility to automatically publish code files and projects to GitHub using the Gemini AI API.',
+        '24.7 KB Python CLI automating README/commit generation and repo creation via multi-model Gemini fallback and the GitHub REST API.',
       htmlUrl: 'https://github.com/Ankit-Sahu-AI/GitHub-Auto-Publisher',
       featured: false,
     },
@@ -92,7 +95,7 @@ export const PROFILE = {
       label: 'Zero-Dependency Web Tool',
       language: 'HTML',
       summary:
-        'A single-file, zero-dependency offline C compiler and code editor that runs directly in the browser using an embedded JSCPP interpreter.',
+        'Single-file 418 KB HTML/CSS/JS offline C compiler & editor powered by JSCPP with syntax & error-line highlighting, scanf stdin, and auto-save.',
       htmlUrl: 'https://github.com/Ankit-Sahu-AI/Offline-C-Compiler',
       featured: false,
     },
@@ -101,7 +104,7 @@ export const PROFILE = {
       label: 'CLI Portal',
       language: 'Python',
       summary:
-        'Public Python CLI repository exploring AI-assisted news and weather workflows from the terminal.',
+        'Terminal-based Python assistant delivering live city weather, top news headlines, and AI-summarized Wikipedia briefings.',
       htmlUrl: 'https://github.com/Ankit-Sahu-AI/CLI-News-and-Weather-Portal-AI-assisted',
       featured: false,
     },

@@ -12,7 +12,7 @@ Personal website of **Ankit Sahu** — a BCA 1st-year student from Haridwar buil
 - [x] **Challenges Page:** Strictly private write-only submissions (contact details & task details are never publicly readable), honeypot + 60s cooldown + validation
 - [x] **Contact Page:** Honest closing message + verified public links only (GitHub, Instagram, Email)
 - [x] **Supabase SQL Schema:** Ready at `supabase/schema.sql` (strict RLS, least-privilege `GRANT`/`REVOKE`, `CHECK` constraints, `security_invoker` rating view)
-- [ ] Connect your Supabase `.env` & Deploy on Vercel
+- [x] **Deployed:** Live on Vercel at [ankitverse.vercel.app](https://ankitverse.vercel.app) with Supabase connected
 
 ## Local Development
 

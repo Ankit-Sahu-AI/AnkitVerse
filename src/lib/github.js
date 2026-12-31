@@ -176,43 +176,95 @@ export function computeWeightedRating(ratingSum = 0, ratingCount = 0) {
   return (safeSum + PRIOR_MEAN * PRIOR_WEIGHT) / (safeCount + PRIOR_WEIGHT);
 }
 
+const CATEGORY_COMPLEXITY_SCORE = {
+  'AI & Agents': 36,
+  'Web Tools': 22,
+  'CLI & Python': 16,
+  Practice: 4,
+};
+
 /**
- * Sort repos by weighted visitor rating (desc), then PREFERRED_REPO_ORDER,
- * placing any newly added repos after the preferred list (newest updated first).
- * @param {Array} repos
- * @param {Record<string, { sum: number, count: number }>} ratingsByRepo
+ * Computes a deterministic 0–100 engineering & community rank score.
+ * Intentionally ignores upload/update time so the highest-impact projects
+ * always appear first (Top → Low rank).
+ */
+export function computeProjectRank(repo, ratingStat = null) {
+  const category = getRepoCategory(repo);
+  const complexity = CATEGORY_COMPLEXITY_SCORE[category] ?? 12;
+
+  const stars = typeof repo?.githubStars === 'number' && repo.githubStars > 0 ? repo.githubStars : 0;
+  const starScore = Math.min(18, stars * 6);
+
+  const count = Number(ratingStat?.count) || 0;
+  const sum = Number(ratingStat?.sum) || 0;
+  const weighted = computeWeightedRating(sum, count);
+  // Rated projects earn quality (0–20) + confidence boost (0–8); unrated keep an 8-pt prior.
+  const ratingScore = count > 0 ? (weighted / 5) * 20 + Math.min(8, count * 4) : 8;
+
+  const hasLiveDemo = Boolean(repo?.homepage);
+  const topicsCount = Array.isArray(repo?.topics) ? repo.topics.length : 0;
+  const descLen = typeof repo?.description === 'string' ? repo.description.trim().length : 0;
+  const completeness =
+    (hasLiveDemo ? 8 : 0) +
+    Math.min(6, topicsCount * 1.5) +
+    (descLen >= 45 ? 6 : descLen >= 20 ? 3 : 0);
+
+  const total = Math.round(Math.min(100, complexity + starScore + ratingScore + completeness));
+
+  return {
+    total,
+    breakdown: {
+      complexity: Math.round(complexity),
+      rating: Math.round(ratingScore),
+      stars: Math.round(starScore),
+      completeness: Math.round(completeness),
+    },
+  };
+}
+
+/**
+ * Ranks projects strictly Top → Low by computed rankScore (NO upload-time ordering).
+ * Enriches each returned item with { rankScore, rankPosition, rankBreakdown }.
+ */
+export function rankProjects(repos, ratingsByRepo = {}) {
+  const scored = repos.map((repo) => {
+    const stat =
+      ratingsByRepo[repo.name] || ratingsByRepo[String(repo.name || '').toLowerCase()] || null;
+    const { total, breakdown } = computeProjectRank(repo, stat);
+    return {
+      ...repo,
+      rankScore: total,
+      rankBreakdown: breakdown,
+      _ratingCount: Number(stat?.count) || 0,
+      _stars: Number(repo?.githubStars) || 0,
+    };
+  });
+
+  scored.sort((a, b) => {
+    if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+    if (b._ratingCount !== a._ratingCount) return b._ratingCount - a._ratingCount;
+    if (b._stars !== a._stars) return b._stars - a._stars;
+    const prefA = PREFERRED_ORDER_MAP.has(String(a.name || '').toLowerCase())
+      ? PREFERRED_ORDER_MAP.get(String(a.name || '').toLowerCase())
+      : Number.POSITIVE_INFINITY;
+    const prefB = PREFERRED_ORDER_MAP.has(String(b.name || '').toLowerCase())
+      ? PREFERRED_ORDER_MAP.get(String(b.name || '').toLowerCase())
+      : Number.POSITIVE_INFINITY;
+    if (prefA !== prefB) return prefA - prefB;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+
+  return scored.map(({ _ratingCount, _stars, ...repo }, idx) => ({
+    ...repo,
+    rankPosition: idx + 1,
+  }));
+}
+
+/**
+ * Backward-compatible alias that now delegates to rankProjects().
  */
 export function sortReposByWeightedRating(repos, ratingsByRepo = {}) {
-  return [...repos].sort((a, b) => {
-    const statA = ratingsByRepo[a.name] || ratingsByRepo[a.name.toLowerCase()] || { sum: 0, count: 0 };
-    const statB = ratingsByRepo[b.name] || ratingsByRepo[b.name.toLowerCase()] || { sum: 0, count: 0 };
-
-    const scoreA = computeWeightedRating(statA.sum, statA.count);
-    const scoreB = computeWeightedRating(statB.sum, statB.count);
-    if (Math.abs(scoreB - scoreA) > 1e-9) {
-      return scoreB - scoreA;
-    }
-
-    const rankA = PREFERRED_ORDER_MAP.has(a.name.toLowerCase())
-      ? PREFERRED_ORDER_MAP.get(a.name.toLowerCase())
-      : Number.POSITIVE_INFINITY;
-    const rankB = PREFERRED_ORDER_MAP.has(b.name.toLowerCase())
-      ? PREFERRED_ORDER_MAP.get(b.name.toLowerCase())
-      : Number.POSITIVE_INFINITY;
-
-    if (rankA !== rankB) {
-      return rankA - rankB;
-    }
-
-    // Both are new repos outside the preferred list: newest updated first, then alphabetical
-    const timeA = a.updatedAt ? Date.parse(a.updatedAt) : 0;
-    const timeB = b.updatedAt ? Date.parse(b.updatedAt) : 0;
-    if (timeB !== timeA) {
-      return timeB - timeA;
-    }
-
-    return a.name.localeCompare(b.name);
-  });
+  return rankProjects(repos, ratingsByRepo);
 }
 
 function isSafeHttpUrl(url) {

@@ -139,7 +139,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPalette }) {
             className="tap-press inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-900/10 bg-white/90 px-0 text-[#0F172A] hover:border-indigo-300 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] sm:w-auto sm:px-3.5 dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
           >
             <Search className="h-[17px] w-[17px]" />
-            <kbd className="hidden rounded-md border border-slate-900/10 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <kbd className="hidden shrink-0 whitespace-nowrap rounded-md border border-slate-900/10 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
               {shortcutLabel}
             </kbd>
           </button>

@@ -22,6 +22,32 @@ import Reveal from '../components/Reveal.jsx';
 
 const COOLDOWN_KEY = 'ankitverse_review_cooldown';
 
+function ReviewSkeleton() {
+  return (
+    <div className="glass-card min-h-[146px] p-6" aria-hidden="true">
+      <div className="flex items-center justify-between gap-2">
+        <div className="space-y-2">
+          <div className="h-4 w-32 animate-pulse rounded-md bg-slate-200/85 dark:bg-slate-800" />
+          <div className="h-3 w-24 animate-pulse rounded-md bg-slate-200/65 dark:bg-slate-800/70" />
+        </div>
+        <div className="flex items-center gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <span
+              key={n}
+              className="h-4 w-4 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-800"
+            />
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">
+        <div className="h-3.5 w-full animate-pulse rounded-md bg-slate-200/70 dark:bg-slate-800/75" />
+        <div className="h-3.5 w-4/5 animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800/65" />
+      </div>
+      <div className="mt-4 h-3 w-20 animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800/65" />
+    </div>
+  );
+}
+
 function validateReview({ reviewerName, targetType, repoName, rating, comment }) {
   const name = reviewerName.trim();
   const text = comment.trim();
@@ -394,30 +420,30 @@ export default function Reviews() {
             </div>
           )}
 
-          {loadingReviews ? (
-            <div className="mt-5 space-y-4">
-              <div className="glass-card h-32 animate-pulse p-6" />
-              <div className="glass-card h-32 animate-pulse p-6" />
-            </div>
-          ) : filteredReviews.length === 0 ? (
-            <Reveal className="mt-5">
-              <TiltCard className="p-8 text-center sm:p-10">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/12 to-sky-400/18 text-[#4F46E5] dark:from-indigo-400/20 dark:to-sky-400/20 dark:text-[#7DD3FC]">
-                  <Star className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-[#0F172A] dark:text-white">
-                  No reviews yet
-                </h3>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  Be the first to leave honest feedback for AnkitVerse or any public project.
-                </p>
-              </TiltCard>
-            </Reveal>
-          ) : (
-            <div className="mt-5 space-y-4">
-              {filteredReviews.map((review, idx) => (
-                <Reveal key={review.id} delay={Math.min(idx * 60, 300)}>
-                  <TiltCard className="p-6">
+          <div className="mt-5 min-h-[260px]" aria-busy={loadingReviews}>
+            {loadingReviews ? (
+              <div className="space-y-4">
+                <ReviewSkeleton />
+                <ReviewSkeleton />
+              </div>
+            ) : filteredReviews.length === 0 ? (
+              <div key={`empty-${filter}`} className="content-swap">
+                <TiltCard className="p-8 text-center sm:p-10">
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/12 to-sky-400/18 text-[#4F46E5] dark:from-indigo-400/20 dark:to-sky-400/20 dark:text-[#7DD3FC]">
+                    <Star className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-semibold text-[#0F172A] dark:text-white">
+                    No reviews yet
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    Be the first to leave honest feedback for AnkitVerse or any public project.
+                  </p>
+                </TiltCard>
+              </div>
+            ) : (
+              <div key={`list-${filter}`} className="content-swap space-y-4">
+                {filteredReviews.map((review) => (
+                  <TiltCard key={review.id} className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold text-[#0F172A] dark:text-white">
@@ -456,10 +482,10 @@ export default function Reviews() {
                       })}
                     </p>
                   </TiltCard>
-                </Reveal>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -746,6 +746,22 @@ details.roadmap-item:not([open])::details-content {
   transform: translateY(0);
 }
 
+/* Crisp GPU-friendly cross-fade for filter switches & skeleton -> content swaps */
+@keyframes contentSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.content-swap {
+  animation: contentSwap 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -756,6 +772,7 @@ details.roadmap-item:not([open])::details-content {
   .animate-fade-up-delay-2,
   .animate-fade-up-delay-3,
   .animate-gentle-float,
+  .content-swap,
   .status-dot::before,
   .terminal-caret {
     animation: none;

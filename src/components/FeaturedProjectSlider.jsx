@@ -205,7 +205,9 @@ export default function FeaturedProjectSlider() {
           {/* Animated Slide Content */}
           <div
             key={current.name}
-            className={direction >= 0 ? 'slide-enter-right' : 'slide-enter-left'}
+            className={`flex flex-1 flex-col justify-between pb-5 ${
+              direction >= 0 ? 'slide-enter-right' : 'slide-enter-left'
+            }`}
           >
             {/* Top Meta Row: Rank + Category + Stars + Language + Slide Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3">

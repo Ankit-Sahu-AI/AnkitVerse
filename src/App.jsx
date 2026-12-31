@@ -13,7 +13,11 @@ const Contact = lazy(() => import('./pages/Contact.jsx'));
 
 function RouteLoader() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
+    <div
+      className="mx-auto min-h-[calc(100dvh-4.25rem)] max-w-6xl px-5 py-16 sm:px-6 lg:px-8"
+      aria-busy="true"
+      aria-live="polite"
+    >
       <div className="glass-card h-10 w-48 animate-pulse" />
       <div className="glass-card mt-5 h-32 w-full animate-pulse" />
     </div>

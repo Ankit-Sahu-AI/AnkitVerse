@@ -47,12 +47,12 @@ export default function AgentStatusChip() {
       onClick={handleClick}
       aria-label={`Agent status: ${isReady ? active.label : BOOT_STEPS[bootStep]}. Click to cycle telemetry info.`}
       title={isReady ? active.hint : 'Initializing'}
-      className="tap-press animate-fade-up inline-flex min-h-[36px] cursor-pointer items-center gap-2.5 rounded-full border border-indigo-200/80 bg-white/92 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#3730A3] shadow-xs transition-colors hover:border-indigo-400 hover:bg-indigo-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] dark:border-indigo-400/25 dark:bg-slate-900/85 dark:text-sky-200 dark:hover:border-sky-400/50"
+      className="tap-press animate-fade-up inline-flex min-h-[36px] max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-indigo-200/80 bg-white/92 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#3730A3] shadow-xs transition-colors hover:border-indigo-400 hover:bg-indigo-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] sm:whitespace-nowrap dark:border-indigo-400/25 dark:bg-slate-900/85 dark:text-sky-200 dark:hover:border-sky-400/50"
     >
-      <span className="status-dot" aria-hidden="true" />
+      <span className="status-dot shrink-0" aria-hidden="true" />
       <span
         key={isReady ? active.id : `boot-${bootStep}`}
-        className={`animate-fade-up ${!isReady || modeIdx > 0 ? 'font-mono text-[11px]' : ''}`}
+        className={`animate-fade-up sm:whitespace-nowrap ${!isReady || modeIdx > 0 ? 'font-mono text-[11px]' : ''}`}
       >
         {isReady ? active.label : BOOT_STEPS[bootStep]}
       </span>

@@ -382,12 +382,12 @@ export default function Projects() {
           </h1>
 
           <p className="animate-fade-up-delay-2 mt-4 text-[15px] leading-[1.75] text-slate-600 sm:text-base dark:text-slate-300">
-            Synced from public GitHub repositories of{' '}
+            Live-synced from public GitHub repositories of{' '}
             <span className="font-semibold text-[#0F172A] dark:text-white">
               {PROFILE.githubUsername}
             </span>{' '}
-            Live-synced from GitHub and automatically ranked Top → Low by complexity, community
-            ratings, stars, and completeness.
+            and automatically ranked Top → Low by complexity, community ratings, stars, and
+            completeness.
           </p>
         </div>
 
@@ -429,7 +429,7 @@ export default function Projects() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setCategory(cat)}
-                  className={`tap-press inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
+                  className={`tap-press inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] ${
                     active
                       ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/25 dark:bg-[#4F46E5] dark:text-white'
                       : 'border border-slate-900/10 bg-white/85 text-slate-700 hover:border-indigo-300 hover:text-[#4F46E5] dark:border-slate-700/70 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:text-sky-200'
@@ -437,7 +437,7 @@ export default function Projects() {
                 >
                   {cat}
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] tabular-nums ${
                       active
                         ? 'bg-white/20 text-white'
                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'

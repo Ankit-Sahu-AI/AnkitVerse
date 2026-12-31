@@ -60,7 +60,7 @@ export default function Home({ isDark }) {
           </div>
           <span
             aria-hidden="true"
-            className="pointer-events-none mt-1 rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-900/6 backdrop-blur-sm dark:bg-slate-900/75 dark:text-slate-300 dark:ring-slate-700/60"
+            className="pointer-events-none mt-1 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-900/6 backdrop-blur-sm dark:bg-slate-900/75 dark:text-slate-300 dark:ring-slate-700/60"
           >
             Tap robot to say hi
           </span>
